@@ -1,14 +1,20 @@
 ﻿param(
     [switch]$OneDirOnly,
-    [switch]$OneFileOnly
+    [switch]$OneFileOnly,
+    [string]$PythonExe = ""
 )
 
 $ErrorActionPreference = "Stop"
 $appDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $appDir
 
-$py = "$appDir\.venv\Scripts\python.exe"
-if (-not (Test-Path $py)) { $py = "python" }
+if ($PythonExe -and (Test-Path $PythonExe)) {
+    $py = $PythonExe
+} elseif (Test-Path "$appDir\.venv\Scripts\python.exe") {
+    $py = "$appDir\.venv\Scripts\python.exe"
+} else {
+    $py = "python"
+}
 
 $appName = "BOSS直聘抓取桌面端"
 
@@ -49,7 +55,18 @@ if (-not $OneFileOnly) {
     New-Item -ItemType Directory -Force -Path "$appDir\dist" | Out-Null
     $zipPath = "$appDir\dist\${appName}_绿色便携版.zip"
     if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
-    Compress-Archive -Path "$appDir\dist_portable\$appName\*" -DestinationPath $zipPath -CompressionLevel Optimal
+    $zipped = $false
+    for ($attempt = 1; $attempt -le 4; $attempt++) {
+        try {
+            Start-Sleep -Seconds 2
+            Compress-Archive -Path "$appDir\dist_portable\$appName\*" -DestinationPath $zipPath -CompressionLevel Optimal -Force
+            $zipped = $true
+            break
+        } catch {
+            if ($attempt -eq 4) { throw }
+            Write-Output "Archive locked (attempt $attempt/4), retrying..."
+        }
+    }
     Write-Output "Portable ZIP ready: $zipPath"
 }
 

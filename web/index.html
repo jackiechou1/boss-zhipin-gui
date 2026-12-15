@@ -412,6 +412,193 @@
     transition: all 0.22s ease; z-index: 999;
   }
   .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ---- Searchable City Picker Popover (GitHub Branch-Switcher Style) ---- */
+  .city-select-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+  .city-trigger-input {
+    width: 100%;
+    cursor: pointer !important;
+    padding-right: 26px !important;
+    background: var(--surface) !important;
+    caret-color: transparent;
+  }
+  .city-trigger-input:hover { border-color: #94A3B8; }
+  .city-select-wrap.open .city-trigger-input {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.14);
+  }
+  .city-trigger-caret {
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    color: var(--text-muted);
+    pointer-events: none;
+    transition: transform 0.15s ease;
+  }
+  .city-select-wrap.open .city-trigger-caret {
+    transform: translateY(-50%) rotate(180deg);
+    color: var(--primary);
+  }
+
+  .city-popover {
+    position: fixed;
+    z-index: 1200;
+    width: 292px;
+    background: #FFFFFF;
+    border: 1px solid #D0D7DE;
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .city-popover.open { display: flex; }
+
+  .city-pop-search-wrap {
+    position: relative;
+    padding: 9px 10px 8px 10px;
+    background: #FFFFFF;
+  }
+  .city-pop-search-icon {
+    position: absolute;
+    left: 19px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: #64748B;
+    pointer-events: none;
+  }
+  .city-pop-search {
+    width: 100%;
+    padding: 6px 26px 6px 28px !important;
+    font-size: 12.5px !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 7px !important;
+    background: #F8FAFC !important;
+  }
+  .city-pop-search:focus { background: #FFFFFF !important; }
+  .city-pop-clear {
+    position: absolute;
+    right: 17px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #94A3B8;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 4px;
+    line-height: 1;
+  }
+  .city-pop-clear:hover { color: #334155; }
+
+  .city-pop-tabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 10px;
+    border-bottom: 1px solid #E2E8F0;
+    background: #FFFFFF;
+  }
+  .city-pop-tab {
+    border: none;
+    background: transparent;
+    padding: 6px 10px 7px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748B;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color 0.12s, border-color 0.12s;
+  }
+  .city-pop-tab:hover { color: #0F172A; }
+  .city-pop-tab.active {
+    color: #0F172A;
+    border-bottom-color: var(--primary);
+  }
+  .city-pop-tab span { font-weight: 500; color: #94A3B8; font-size: 11px; }
+  .city-pop-tab.active span { color: var(--primary); }
+
+  .city-pop-list {
+    max-height: 272px;
+    overflow-y: auto;
+    padding: 4px 0;
+    background: #FFFFFF;
+  }
+  .city-pop-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #1E293B;
+    transition: background 0.08s;
+  }
+  .city-pop-item:hover, .city-pop-item.kb-active { background: #F1F5F9; }
+  .city-pop-item.selected { background: #EFF6FF; color: #0F172A; font-weight: 600; }
+  .city-pop-check {
+    width: 15px;
+    flex-shrink: 0;
+    text-align: center;
+    color: var(--primary);
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  .city-pop-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .city-pop-pill {
+    font-size: 10.5px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid #CBD5E1;
+    color: #475569;
+    background: #FFFFFF;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .city-pop-item.selected .city-pop-pill {
+    border-color: #93C5FD;
+    color: #1D4ED8;
+    background: #FFFFFF;
+  }
+  .city-pop-empty {
+    padding: 24px 12px;
+    text-align: center;
+    color: #94A3B8;
+    font-size: 12.5px;
+  }
+  .city-pop-footer {
+    padding: 7px 12px;
+    border-top: 1px solid #E2E8F0;
+    background: #F8FAFC;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #64748B;
+  }
+  .city-pop-footer a {
+    color: var(--primary);
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .city-pop-footer a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -467,9 +654,11 @@
               <input type="text" id="keyword" placeholder="如：AI Agent、Python、前端" />
             </div>
             <div class="field">
-              <label>城市（全国 370+）</label>
-              <input type="text" id="city" list="cityList" placeholder="上海 / 杭州 / 深圳" />
-              <datalist id="cityList"></datalist>
+              <label id="cityLabel">城市（全国 370+）</label>
+              <div class="city-select-wrap">
+                <input type="text" id="city" class="city-trigger-input" readonly placeholder="点击选择城市" onclick="openCityPicker(this)" onkeydown="onCityTriggerKeydown(event, this)" />
+                <span class="city-trigger-caret">▾</span>
+              </div>
             </div>
             <div class="field">
               <label>抓取页数（1–20）</label>
@@ -672,7 +861,10 @@
               </div>
               <div class="field">
                 <label>多个城市（逗号分隔）</label>
-                <input type="text" id="bGenCities" placeholder="例如：上海, 杭州, 深圳" />
+                <div class="input-with-btn">
+                  <input type="text" id="bGenCities" placeholder="例如：上海, 杭州, 深圳" />
+                  <button type="button" class="btn btn-sm" onclick="openCityPicker(document.getElementById('bGenCities'), { multi: true, anchorBtn: this })" title="从全国城市列表多选">选城</button>
+                </div>
               </div>
               <div class="field">
                 <label>每任务页数 / 导出格式</label>
@@ -735,7 +927,7 @@
               <tr>
                 <th style="width:44px;">启用</th>
                 <th>关键词</th>
-                <th style="width:92px;">城市</th>
+                <th style="width:106px;">城市</th>
                 <th style="width:74px;">页数</th>
                 <th>公司过滤</th>
                 <th style="width:68px;">抓 JD</th>
@@ -790,7 +982,13 @@
                 </div>
                 <div class="field-grid">
                   <div class="field span-2"><label>关键词</label><input type="text" id="sKeyword" placeholder="AI Agent" /></div>
-                  <div class="field"><label>城市</label><input type="text" id="sCity" list="cityList" placeholder="上海" /></div>
+                  <div class="field">
+                    <label>城市</label>
+                    <div class="city-select-wrap">
+                      <input type="text" id="sCity" class="city-trigger-input" readonly placeholder="选择城市" onclick="openCityPicker(this)" onkeydown="onCityTriggerKeydown(event, this)" />
+                      <span class="city-trigger-caret">▾</span>
+                    </div>
+                  </div>
                   <div class="field"><label>页数</label><input type="number" id="sPages" value="3" min="1" max="20" /></div>
                   <div class="field span-2"><label>公司过滤（选填）</label><input type="text" id="sCompany" placeholder="逗号分隔" /></div>
                 </div>
@@ -909,12 +1107,34 @@
   </footer>
 </div>
 
+<div class="city-popover" id="cityPickerPopover" role="dialog" aria-label="选择城市">
+  <div class="city-pop-search-wrap">
+    <span class="city-pop-search-icon">🔍</span>
+    <input type="text" id="cityPopSearch" class="city-pop-search" placeholder="搜索城市名或城市码..." autocomplete="off" />
+    <button type="button" id="cityPopClear" class="city-pop-clear" title="清空搜索" onclick="clearCitySearch()" style="display:none;">✕</button>
+  </div>
+  <div class="city-pop-tabs">
+    <button type="button" class="city-pop-tab active" data-ctab="all" onclick="switchCityTab('all')">
+      全部城市 <span id="cityTabAllCnt">(0)</span>
+    </button>
+    <button type="button" class="city-pop-tab" data-ctab="hot" onclick="switchCityTab('hot')">
+      热门城市 <span id="cityTabHotCnt">(0)</span>
+    </button>
+  </div>
+  <div class="city-pop-list" id="cityPopList"></div>
+  <div class="city-pop-footer" id="cityPopFooter"></div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
   const WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
 
   const state = {
+    cities: [],
+    hotCities: [],
+    hotCitySet: new Set(),
+    cityCodes: {},
     allJobs: [],
     filteredJobs: [],
     selectedJob: null,
@@ -1215,7 +1435,12 @@
         <tr>
           <td><input type="checkbox" ${it.enabled ? 'checked' : ''} onchange="updateBatchItem(${idx}, 'enabled', this.checked)" /></td>
           <td><input type="text" value="${esc(it.keyword)}" style="width:100%; padding:3px 6px;" onchange="updateBatchItem(${idx}, 'keyword', this.value.trim())" /></td>
-          <td><input type="text" value="${esc(it.city)}" list="cityList" style="width:82px; padding:3px 6px;" onchange="updateBatchItem(${idx}, 'city', this.value.trim())" /></td>
+          <td>
+            <div class="city-select-wrap" style="width:94px;">
+              <input type="text" readonly class="city-trigger-input" value="${esc(it.city)}" style="width:100%; padding:3px 20px 3px 6px;" onclick="openCityPicker(this, { onPick: val => updateBatchItem(${idx}, 'city', val) })" onkeydown="onCityTriggerKeydown(event, this, { onPick: val => updateBatchItem(${idx}, 'city', val) })" />
+              <span class="city-trigger-caret" style="right:6px;">▾</span>
+            </div>
+          </td>
           <td><input type="number" value="${it.pages}" min="1" max="20" style="width:60px; padding:3px 6px;" onchange="updateBatchItem(${idx}, 'pages', parseInt(this.value||'3',10))" /></td>
           <td><input type="text" value="${esc(it.company || '')}" placeholder="不限" style="width:100%; padding:3px 6px;" onchange="updateBatchItem(${idx}, 'company', this.value.trim())" /></td>
           <td><input type="checkbox" ${it.detail ? 'checked' : ''} onchange="updateBatchItem(${idx}, 'detail', this.checked)" /></td>
@@ -1737,6 +1962,294 @@
     el.value = selectedVal || '';
   }
 
+  // ---------------- Searchable City Picker ----------------
+  const cityPicker = {
+    open: false,
+    inputEl: null,
+    anchorEl: null,
+    opts: {},
+    tab: 'all',
+    kbIndex: -1,
+    renderedItems: [],
+  };
+
+  function parseMultiCities(raw) {
+    return String(raw || '').split(/[,，、;\n]+/).map(s => s.trim()).filter(Boolean);
+  }
+
+  function onCityTriggerKeydown(e, inputEl, opts) {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      openCityPicker(inputEl, opts);
+    }
+  }
+
+  function openCityPicker(inputEl, opts = {}) {
+    const pop = document.getElementById('cityPickerPopover');
+    const anchor = opts.anchorBtn || inputEl;
+    if (cityPicker.open && cityPicker.inputEl === inputEl && cityPicker.anchorEl === anchor) {
+      closeCityPicker();
+      return;
+    }
+    closeCityPicker();
+
+    cityPicker.open = true;
+    cityPicker.inputEl = inputEl;
+    cityPicker.anchorEl = anchor;
+    cityPicker.opts = opts || {};
+    cityPicker.tab = 'all';
+    cityPicker.kbIndex = -1;
+
+    const wrap = inputEl && inputEl.closest ? inputEl.closest('.city-select-wrap') : null;
+    if (wrap) wrap.classList.add('open');
+
+    const searchEl = document.getElementById('cityPopSearch');
+    searchEl.value = '';
+    searchEl.placeholder = `搜索城市（共 ${state.cities.length} 城）...`;
+    document.querySelectorAll('#cityPickerPopover .city-pop-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.ctab === cityPicker.tab);
+    });
+
+    renderCityPickerList();
+
+    pop.classList.add('open');
+    positionCityPopover(anchor);
+
+    const listEl = document.getElementById('cityPopList');
+    const selectedEl = listEl.querySelector('.city-pop-item.selected');
+    if (selectedEl && !cityPicker.opts.multi) {
+      selectedEl.scrollIntoView({ block: 'nearest' });
+    } else {
+      listEl.scrollTop = 0;
+    }
+
+    setTimeout(() => searchEl.focus(), 0);
+  }
+
+  function positionCityPopover(anchor) {
+    const pop = document.getElementById('cityPickerPopover');
+    const rect = anchor.getBoundingClientRect();
+    const popW = pop.offsetWidth || 292;
+    const popH = pop.offsetHeight || 360;
+    const spaceBelow = window.innerHeight - rect.bottom - 10;
+    const spaceAbove = rect.top - 10;
+
+    let top = rect.bottom + 5;
+    if (spaceBelow < popH && spaceAbove > spaceBelow) {
+      top = Math.max(8, rect.top - popH - 5);
+    }
+    let left = rect.left;
+    if (left + popW > window.innerWidth - 8) {
+      left = Math.max(8, rect.right - popW);
+    }
+    left = Math.max(8, Math.min(left, window.innerWidth - popW - 8));
+
+    pop.style.top = `${Math.round(top)}px`;
+    pop.style.left = `${Math.round(left)}px`;
+  }
+
+  function closeCityPicker() {
+    if (!cityPicker.open) return;
+    const pop = document.getElementById('cityPickerPopover');
+    pop.classList.remove('open');
+    if (cityPicker.inputEl && cityPicker.inputEl.closest) {
+      const wrap = cityPicker.inputEl.closest('.city-select-wrap');
+      if (wrap) wrap.classList.remove('open');
+    }
+    cityPicker.open = false;
+    cityPicker.inputEl = null;
+    cityPicker.anchorEl = null;
+    cityPicker.opts = {};
+    cityPicker.kbIndex = -1;
+  }
+
+  function switchCityTab(tab) {
+    cityPicker.tab = tab;
+    cityPicker.kbIndex = -1;
+    document.querySelectorAll('#cityPickerPopover .city-pop-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.ctab === tab);
+    });
+    renderCityPickerList();
+    document.getElementById('cityPopList').scrollTop = 0;
+    document.getElementById('cityPopSearch').focus();
+  }
+
+  function clearCitySearch() {
+    const searchEl = document.getElementById('cityPopSearch');
+    searchEl.value = '';
+    cityPicker.kbIndex = -1;
+    renderCityPickerList();
+    searchEl.focus();
+  }
+
+  function getCityPickerSelectedSet() {
+    if (!cityPicker.inputEl) return new Set();
+    if (cityPicker.opts.multi) {
+      return new Set(parseMultiCities(cityPicker.inputEl.value));
+    }
+    const cur = String(cityPicker.inputEl.value || '').trim();
+    return cur ? new Set([cur]) : new Set();
+  }
+
+  function renderCityPickerList() {
+    const searchEl = document.getElementById('cityPopSearch');
+    const q = searchEl.value.trim();
+    const ql = q.toLowerCase();
+    document.getElementById('cityPopClear').style.display = q ? 'block' : 'none';
+
+    let items;
+    if (q) {
+      const exact = [];
+      const prefix = [];
+      const contains = [];
+      for (const c of state.cities) {
+        const cl = c.toLowerCase();
+        const code = state.cityCodes[c] || '';
+        if (cl === ql || code === ql) exact.push(c);
+        else if (cl.startsWith(ql) || code.startsWith(ql)) prefix.push(c);
+        else if (cl.includes(ql) || code.includes(ql)) contains.push(c);
+      }
+      items = [...exact, ...prefix, ...contains];
+    } else {
+      items = cityPicker.tab === 'hot' ? state.hotCities : state.cities;
+    }
+
+    const customFallback = q && !items.some(c => c.toLowerCase() === ql) ? q : '';
+    const renderList = customFallback ? [...items, customFallback] : items;
+    cityPicker.renderedItems = renderList;
+    if (cityPicker.kbIndex >= renderList.length) cityPicker.kbIndex = renderList.length - 1;
+
+    const selectedSet = getCityPickerSelectedSet();
+    const listEl = document.getElementById('cityPopList');
+
+    if (!renderList.length) {
+      listEl.innerHTML = '<div class="city-pop-empty">未找到匹配城市</div>';
+    } else {
+      listEl.innerHTML = renderList.map((city, idx) => {
+        const isCustom = customFallback && idx === renderList.length - 1 && !state.cities.includes(city);
+        const isSel = selectedSet.has(city);
+        const isHot = state.hotCitySet.has(city);
+        const isKb = idx === cityPicker.kbIndex;
+        const badge = isCustom
+          ? '<span class="city-pop-pill">自定义</span>'
+          : (isHot ? '<span class="city-pop-pill">热门</span>' : '');
+        const label = isCustom ? `使用自定义：“${esc(city)}”` : esc(city);
+        return `
+          <div class="city-pop-item ${isSel ? 'selected' : ''} ${isKb ? 'kb-active' : ''}" data-idx="${idx}" data-city="${esc(city)}">
+            <span class="city-pop-check">${isSel ? '✓' : ''}</span>
+            <span class="city-pop-name" title="${esc(city)}">${label}</span>
+            ${badge}
+          </div>
+        `;
+      }).join('');
+    }
+
+    const footerEl = document.getElementById('cityPopFooter');
+    if (cityPicker.opts.multi) {
+      footerEl.innerHTML = `<span>已选 ${selectedSet.size} 个城市 · 点击可多选</span><a onclick="closeCityPicker()">完成</a>`;
+    } else if (q) {
+      footerEl.innerHTML = `<span>匹配 ${items.length} / ${state.cities.length} 个城市</span><a onclick="clearCitySearch()">显示全部</a>`;
+    } else if (cityPicker.tab === 'hot') {
+      footerEl.innerHTML = `<span>热门 ${state.hotCities.length} 个城市</span><a onclick="switchCityTab('all')">查看全部 ${state.cities.length} 城</a>`;
+    } else {
+      footerEl.innerHTML = `<span>共 ${state.cities.length} 个城市 · 滚轮浏览或输入筛选</span><a onclick="switchCityTab('hot')">只看热门</a>`;
+    }
+  }
+
+  function applyCitySelection(city) {
+    const val = String(city || '').trim();
+    if (!val || !cityPicker.inputEl) return;
+
+    if (cityPicker.opts.multi) {
+      const list = parseMultiCities(cityPicker.inputEl.value);
+      const pos = list.indexOf(val);
+      if (pos >= 0) list.splice(pos, 1);
+      else list.push(val);
+      cityPicker.inputEl.value = list.join(', ');
+      cityPicker.inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+      renderCityPickerList();
+      document.getElementById('cityPopSearch').focus();
+      return;
+    }
+
+    const targetInput = cityPicker.inputEl;
+    const onPick = cityPicker.opts.onPick;
+    targetInput.value = val;
+    closeCityPicker();
+    if (typeof onPick === 'function') {
+      onPick(val);
+    } else {
+      targetInput.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
+  function bindCityPickerEvents() {
+    const pop = document.getElementById('cityPickerPopover');
+    const searchEl = document.getElementById('cityPopSearch');
+    const listEl = document.getElementById('cityPopList');
+
+    searchEl.addEventListener('input', () => {
+      cityPicker.kbIndex = 0;
+      renderCityPickerList();
+      listEl.scrollTop = 0;
+      if (cityPicker.open && cityPicker.anchorEl) positionCityPopover(cityPicker.anchorEl);
+    });
+
+    function syncCityKbHighlight() {
+      const rows = listEl.querySelectorAll('.city-pop-item');
+      rows.forEach((row, idx) => row.classList.toggle('kb-active', idx === cityPicker.kbIndex));
+      const active = rows[cityPicker.kbIndex];
+      if (active) active.scrollIntoView({ block: 'nearest' });
+    }
+
+    searchEl.addEventListener('keydown', (e) => {
+      const total = cityPicker.renderedItems.length;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        const prevAnchor = cityPicker.anchorEl;
+        closeCityPicker();
+        if (prevAnchor && prevAnchor.focus) prevAnchor.focus();
+      } else if (e.key === 'ArrowDown' && total > 0) {
+        e.preventDefault();
+        cityPicker.kbIndex = (cityPicker.kbIndex + 1) % total;
+        syncCityKbHighlight();
+      } else if (e.key === 'ArrowUp' && total > 0) {
+        e.preventDefault();
+        cityPicker.kbIndex = cityPicker.kbIndex <= 0 ? total - 1 : cityPicker.kbIndex - 1;
+        syncCityKbHighlight();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const pick = cityPicker.kbIndex >= 0
+          ? cityPicker.renderedItems[cityPicker.kbIndex]
+          : cityPicker.renderedItems[0];
+        if (pick) applyCitySelection(pick);
+      }
+    });
+
+    listEl.addEventListener('click', (e) => {
+      const row = e.target.closest('.city-pop-item');
+      if (row && row.dataset.city) {
+        applyCitySelection(row.dataset.city);
+      }
+    });
+
+    document.addEventListener('mousedown', (e) => {
+      if (!cityPicker.open) return;
+      if (pop.contains(e.target)) return;
+      if (cityPicker.anchorEl && (e.target === cityPicker.anchorEl || cityPicker.anchorEl.contains(e.target))) return;
+      if (cityPicker.inputEl && (e.target === cityPicker.inputEl || (cityPicker.inputEl.closest('.city-select-wrap') && cityPicker.inputEl.closest('.city-select-wrap').contains(e.target)))) return;
+      closeCityPicker();
+    });
+
+    document.addEventListener('scroll', (e) => {
+      if (!cityPicker.open) return;
+      if (pop.contains(e.target)) return;
+      closeCityPicker();
+    }, true);
+
+    window.addEventListener('resize', closeCityPicker);
+  }
+
   function updateClock() {
     const d = new Date();
     const pad = n => String(n).padStart(2, '0');
@@ -1752,7 +2265,14 @@
     document.getElementById('verBadge').textContent = `${boot.frozen ? '独立 EXE' : 'PyWebView'} · v${boot.version}`;
     document.getElementById('resultDirLabel').textContent = '结果目录：' + boot.result_dir;
 
-    document.getElementById('cityList').innerHTML = (boot.cities || []).map(c => `<option value="${esc(c)}"></option>`).join('');
+    state.cities = boot.cities || [];
+    state.hotCities = (boot.hot_cities || []).filter(c => !state.cities.length || state.cities.includes(c));
+    state.hotCitySet = new Set(state.hotCities);
+    state.cityCodes = boot.city_codes || {};
+    document.getElementById('cityLabel').textContent = `城市（全国 ${state.cities.length} 城）`;
+    document.getElementById('cityTabAllCnt').textContent = `(${state.cities.length})`;
+    document.getElementById('cityTabHotCnt').textContent = `(${state.hotCities.length})`;
+    bindCityPickerEvents();
 
     const s = boot.settings || {};
     document.getElementById('browserSelect').value = s.browser || 'chrome';

@@ -112,7 +112,7 @@ FALLBACK_FILTERS = {
 }
 
 HOT_CITIES = [
-    "上海", "北京", "深圳", "杭州", "广州", "成都", "苏州", "南京",
+    "全国", "上海", "北京", "深圳", "杭州", "广州", "成都", "苏州", "南京",
     "武汉", "西安", "厦门", "长沙", "重庆", "天津", "郑州", "合肥",
     "青岛", "宁波", "无锡", "佛山", "东莞", "珠海", "福州", "济南",
 ]
@@ -444,28 +444,30 @@ class ScraperBackend:
             for key, mp in source_maps.items()
         }
 
-    def get_cities(self) -> list[str]:
-        city_names: list[str] = []
+    def get_city_codes(self) -> dict[str, str]:
         if self._boss_mod is not None:
             try:
                 name_to_code, _ = self._boss_mod.load_local_city_map()
-                if isinstance(name_to_code, dict):
-                    city_names = [str(k) for k in name_to_code.keys() if k]
+                if isinstance(name_to_code, dict) and name_to_code:
+                    return {str(k): str(v) for k, v in name_to_code.items() if k and v}
             except Exception:
                 pass
-        if not city_names:
-            for cand in (
-                BUNDLE_DIR / "vendor" / "data" / "city_codes.json",
-                APP_DIR / "vendor" / "data" / "city_codes.json",
-            ):
-                if cand.is_file():
-                    try:
-                        raw = json.loads(cand.read_text(encoding="utf-8"))
-                        if isinstance(raw, dict):
-                            city_names = [str(k) for k in raw.keys() if k]
-                            break
-                    except Exception:
-                        pass
+        for cand in (
+            BUNDLE_DIR / "vendor" / "data" / "city_codes.json",
+            APP_DIR / "vendor" / "data" / "city_codes.json",
+        ):
+            if cand.is_file():
+                try:
+                    raw = json.loads(cand.read_text(encoding="utf-8"))
+                    if isinstance(raw, dict) and raw:
+                        return {str(k): str(v) for k, v in raw.items() if k and v}
+                except Exception:
+                    pass
+        return {}
+
+    def get_cities(self) -> list[str]:
+        city_map = self.get_city_codes()
+        city_names = list(city_map.keys())
 
         ordered: list[str] = []
         seen: set[str] = set()
@@ -473,7 +475,8 @@ class ScraperBackend:
             if c not in seen and (not city_names or c in city_names):
                 ordered.append(c)
                 seen.add(c)
-        for c in sorted(city_names):
+        # Preserve the natural A-Z Pinyin ordering from city_codes.json
+        for c in city_names:
             if c not in seen:
                 ordered.append(c)
                 seen.add(c)

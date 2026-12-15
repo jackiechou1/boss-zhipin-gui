@@ -42,6 +42,7 @@ import webview  # noqa: E402
 
 from core import (  # noqa: E402
     BUNDLE_DIR,
+    HOT_CITIES,
     IS_FROZEN,
     USER_DATA_DIR,
     WEBVIEW_STORAGE_DIR,
@@ -157,6 +158,8 @@ class DesktopApi:
             "result_dir": str(self.backend.default_result_dir),
             "version": self.backend.get_version(),
             "cities": self.backend.get_cities(),
+            "hot_cities": list(HOT_CITIES),
+            "city_codes": self.backend.get_city_codes(),
             "filters": self.backend.get_filter_options(),
             "settings": settings,
             "cdp": self.backend.check_cdp_status(port),
