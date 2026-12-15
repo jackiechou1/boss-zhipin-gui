@@ -40,10 +40,6 @@ python -m venv .venv
 .\.venv\Scripts\python app.py
 ```
 
-安装依赖后，也可以直接双击根目录下的启动脚本：
-- `启动_PyWebView桌面端.vbs`（无控制台窗口静默启动）
-- `启动_带调试终端.bat`（带终端日志窗口，便于排错）
-
 ## 首次使用说明
 
 1. 启动桌面端后，点击顶部 **「🚀 启动登录」**，在弹出的专用隔离浏览器中登录自己的 BOSS 直聘账号（登录态自动保存在本地 `~/.boss-zhipin-scraper/chrome-profile`）。
