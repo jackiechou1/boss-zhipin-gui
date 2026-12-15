@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+ENV/
+
+# PyInstaller build artifacts (publish binaries via GitHub Releases)
+build/
+dist/
+dist_portable/
+*.spec
+
+# Local scrape outputs & exports (vendor/data/city_codes.json stays tracked)
+boss_jobs_*.json
+boss_details_*.json
+boss_filtered_*.csv
+*.csv
+*.log
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

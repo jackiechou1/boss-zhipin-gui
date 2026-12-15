@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BOSS 直聘抓取桌面端 · 独立版</title>
+<style>
+  :root {
+    --bg: #F4F6FA;
+    --surface: #FFFFFF;
+    --surface-subtle: #F8FAFC;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --text: #0F172A;
+    --text-muted: #64748B;
+    --primary: #2563EB;
+    --primary-hover: #1D4ED8;
+    --primary-soft: #EFF6FF;
+    --indigo: #4F46E5;
+    --success: #059669;
+    --success-soft: #ECFDF5;
+    --danger: #DC2626;
+    --danger-soft: #FEF2F2;
+    --warn: #D97706;
+    --warn-soft: #FFFBEB;
+    --salary: #EA580C;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei UI", "Segoe UI", -apple-system, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    user-select: none;
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+  .app-shell { display: flex; flex-direction: column; height: 100vh; }
+
+  /* ---- Top Bar ---- */
+  .topbar {
+    height: 58px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .brand-logo {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: linear-gradient(135deg, #2563EB, #4F46E5);
+    color: #fff; font-weight: 800; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+  }
+  .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
+  .badge {
+    background: #EEF2FF; color: #3730A3; border-radius: 999px;
+    padding: 2px 9px; font-size: 11px; font-weight: 600;
+  }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 11px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; border: 1px solid transparent;
+  }
+  .status-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .status-pill.online { background: var(--success-soft); color: #047857; border-color: #A7F3D0; }
+  .status-pill.online .dot { background: var(--success); }
+  .status-pill.offline { background: var(--danger-soft); color: #B91C1C; border-color: #FECACA; }
+  .status-pill.offline .dot { background: var(--danger); }
+
+  .sched-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--primary-soft); color: #1D4ED8; border: 1px solid #BFDBFE;
+    font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .sched-pill:hover { background: #DBEAFE; }
+
+  .spacer { flex: 1; }
+  .inline-field { display: inline-flex; align-items: center; gap: 5px; color: var(--text-muted); font-size: 12px; }
+
+  /* ---- Controls ---- */
+  input[type="text"], input[type="number"], input[type="time"], select, textarea {
+    font-family: inherit; font-size: 12.5px; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm); padding: 6px 9px; outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.14);
+  }
+  input[type="checkbox"] { accent-color: var(--primary); width: 14px; height: 14px; cursor: pointer; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 6px 12px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong); background: var(--surface);
+    color: #1E293B; font-family: inherit; font-size: 12.5px; font-weight: 500;
+    cursor: pointer; white-space: nowrap; transition: all 0.15s;
+  }
+  .btn:hover:not(:disabled) { background: var(--surface-subtle); border-color: #94A3B8; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-sm { padding: 4px 9px; font-size: 12px; }
+  .btn-xs { padding: 2px 7px; font-size: 11.5px; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn-success { background: var(--success); border-color: var(--success); color: #fff; font-weight: 600; }
+  .btn-success:hover:not(:disabled) { background: #047857; border-color: #047857; }
+  .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 600; }
+  .btn-danger:hover:not(:disabled) { background: #B91C1C; border-color: #B91C1C; }
+
+  /* ---- Layout ---- */
+  .main-body { flex: 1; min-height: 0; display: flex; gap: 10px; padding: 10px; }
+
+  .sidebar {
+    width: 340px; flex-shrink: 0;
+    display: flex; flex-direction: column; gap: 8px; min-height: 0;
+  }
+  .sidebar-scroll {
+    flex: 1; overflow-y: auto; padding-right: 4px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 12.5px; font-weight: 700; color: #1E293B;
+    margin-bottom: 9px; display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.span-2 { grid-column: span 2; }
+  .field.span-3 { grid-column: span 3; }
+  .field label { font-size: 11.5px; color: var(--text-muted); font-weight: 500; }
+  .field input, .field select, .field textarea { width: 100%; }
+
+  .input-with-btn { display: flex; gap: 6px; }
+  .input-with-btn input { flex: 1; min-width: 0; }
+
+  .check-row {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 12.5px; color: #334155; cursor: pointer; margin-top: 6px;
+  }
+
+  details.adv-box summary {
+    cursor: pointer; font-size: 12.5px; font-weight: 700; color: #334155;
+    list-style: none; display: flex; align-items: center; justify-content: space-between;
+  }
+  details.adv-box summary::after { content: "▾"; color: var(--text-muted); }
+  details.adv-box[open] summary::after { content: "▴"; }
+  details.adv-box .adv-inner { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+  .action-footer {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 10px 12px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .action-buttons { display: flex; gap: 8px; }
+  .action-buttons .btn-primary { flex: 1; height: 36px; font-size: 13.5px; }
+  .action-buttons .btn-danger { width: 84px; height: 36px; }
+  .cmd-preview {
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 11px;
+    color: var(--text-muted); background: var(--surface-subtle);
+    border: 1px solid var(--border); border-radius: 5px; padding: 5px 7px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    cursor: pointer; user-select: text;
+  }
+  .cmd-preview:hover { border-color: var(--primary); color: var(--text); }
+
+  /* ---- Workspace & Tabs ---- */
+  .workspace {
+    flex: 1; min-width: 0; min-height: 0;
+    display: flex; flex-direction: column;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+  }
+  .tab-bar {
+    display: flex; align-items: center; gap: 4px;
+    padding: 8px 12px 0 12px;
+    background: var(--surface-subtle); border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    padding: 8px 14px; border: 1px solid transparent; border-bottom: none;
+    border-radius: 8px 8px 0 0; background: transparent; color: var(--text-muted);
+    font-family: inherit; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; position: relative; bottom: -1px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    background: var(--surface); color: var(--primary);
+    border-color: var(--border); border-bottom: 1px solid var(--surface);
+  }
+  .tab-pill {
+    margin-left: 5px; padding: 1px 6px; border-radius: 999px;
+    font-size: 11px; background: var(--primary-soft); color: var(--primary);
+  }
+  .tab-running-dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: #22C55E; margin-left: 5px; animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  .tab-panel {
+    display: none; flex: 1; min-height: 0;
+    flex-direction: column; padding: 12px; gap: 10px; overflow: hidden;
+  }
+  .tab-panel.active { display: flex; }
+
+  .toolbar-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .toolbar-row select.file-select { flex: 1; min-width: 240px; }
+
+  /* ---- Jobs Tab ---- */
+  .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .kpi-card {
+    background: var(--surface-subtle); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px;
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .kpi-label { font-size: 11.5px; color: var(--text-muted); }
+  .kpi-val { font-size: 17px; font-weight: 800; }
+  .kpi-val.blue { color: var(--primary); }
+  .kpi-val.green { color: var(--success); }
+  .kpi-val.orange { color: var(--salary); }
+
+  .jobs-split { flex: 1; min-height: 0; display: flex; gap: 10px; }
+  .table-wrap {
+    flex: 1.75; min-width: 0; border: 1px solid var(--border);
+    border-radius: 8px; overflow: auto; background: var(--surface);
+  }
+  table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.data-table thead th {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--surface-subtle); color: #334155; font-weight: 700;
+    text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  table.data-table tbody tr { border-bottom: 1px solid #F1F5F9; transition: background 0.1s; }
+  table.data-table tbody tr:hover { background: #F8FAFC; }
+  table.data-table tbody tr.selected { background: #DBEAFE; }
+  table.data-table td {
+    padding: 7px 10px; vertical-align: middle;
+    max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .salary-cell { color: var(--salary); font-weight: 700; }
+  .title-cell { font-weight: 600; color: #0F172A; }
+  .new-badge {
+    display: inline-block; background: #FEF3C7; color: #B45309;
+    border-radius: 4px; padding: 1px 5px; font-size: 10.5px; font-weight: 700;
+  }
+  .active-tag { color: var(--success); font-weight: 600; font-size: 11.5px; }
+
+  .detail-pane {
+    flex: 1; min-width: 300px; max-width: 430px;
+    border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+    background: var(--surface-subtle); display: flex; flex-direction: column;
+    gap: 10px; overflow-y: auto; user-select: text;
+  }
+  .detail-title { font-size: 15px; font-weight: 800; }
+  .detail-salary { font-size: 18px; font-weight: 800; color: var(--salary); }
+  .detail-meta { font-size: 12.5px; color: #475569; display: flex; flex-direction: column; gap: 4px; }
+  .chip-group { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    background: #FFFFFF; border: 1px solid var(--border);
+    border-radius: 999px; padding: 2px 9px; font-size: 11.5px; color: #334155;
+  }
+  .chip.skill { background: var(--primary-soft); border-color: #BFDBFE; color: #1D4ED8; }
+  .jd-box {
+    flex: 1; min-height: 170px; background: #FFFFFF; border: 1px solid var(--border);
+    border-radius: 7px; padding: 10px; white-space: pre-wrap; word-break: break-word;
+    overflow-y: auto; font-size: 12.5px; color: #1E293B; line-height: 1.65;
+  }
+
+  /* ---- Batch Polling Tab ---- */
+  .batch-banner {
+    background: linear-gradient(90deg, #EFF6FF, #F8FAFC);
+    border: 1px solid #BFDBFE; border-radius: 8px; padding: 10px 14px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .progress-wrap { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+  .progress-bar-bg { height: 8px; background: #DBEAFE; border-radius: 999px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s; }
+
+  .batch-top-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
+  .soft-box {
+    background: var(--surface-subtle); border: 1px solid var(--border);
+    border-radius: 8px; padding: 11px 12px;
+  }
+  .soft-box h4 {
+    font-size: 12.5px; font-weight: 700; color: #0F172A; margin-bottom: 8px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .st-tag {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600;
+  }
+  .st-pending { background: #F1F5F9; color: #64748B; }
+  .st-running { background: #DBEAFE; color: #1D4ED8; }
+  .st-ok { background: var(--success-soft); color: #047857; }
+  .st-fail { background: var(--danger-soft); color: #B91C1C; }
+  .st-skipped { background: var(--warn-soft); color: #B45309; }
+
+  /* ---- Schedule Tab ---- */
+  .sched-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 380px 1fr; gap: 12px; }
+  .sched-form-col { overflow-y: auto; padding-right: 4px; }
+  .sched-list-col { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+
+  .weekday-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+  .wd-pill {
+    padding: 4px 9px; border-radius: 6px; border: 1px solid var(--border-strong);
+    background: #FFFFFF; font-size: 12px; font-weight: 600; color: #475569; cursor: pointer;
+  }
+  .wd-pill.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+
+  .preset-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+  .preset-chip {
+    padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-strong);
+    background: #FFFFFF; font-size: 11.5px; color: #334155; cursor: pointer;
+  }
+  .preset-chip:hover { border-color: var(--primary); color: var(--primary); }
+
+  .sched-card {
+    background: var(--surface-subtle); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .sched-card.disabled { opacity: 0.65; }
+  .sched-card-top { display: flex; align-items: center; gap: 8px; }
+  .sched-name { font-size: 14px; font-weight: 700; color: #0F172A; }
+  .sched-meta { font-size: 12px; color: #475569; display: flex; flex-wrap: wrap; gap: 12px; }
+  .sched-next { color: #047857; font-weight: 700; }
+
+  /* ---- Summary Tab ---- */
+  .summary-split { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; }
+  .charts-col {
+    overflow-y: auto; padding-right: 4px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start;
+  }
+  .chart-card {
+    background: var(--surface-subtle); border: 1px solid var(--border);
+    border-radius: 8px; padding: 11px 12px;
+  }
+  .chart-card.wide { grid-column: span 2; }
+  .chart-card h4 { font-size: 12.5px; font-weight: 700; margin-bottom: 8px; }
+  .bar-row {
+    display: grid; grid-template-columns: 110px 1fr 34px;
+    align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px;
+  }
+  .bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #334155; }
+  .bar-track { height: 9px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+  .bar-cnt { text-align: right; font-weight: 700; }
+
+  .prompt-col {
+    display: flex; flex-direction: column; gap: 8px; min-height: 0;
+    background: var(--surface-subtle); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px;
+  }
+  .prompt-col textarea { flex: 1; resize: none; line-height: 1.65; font-size: 12.5px; user-select: text; }
+
+  /* ---- Log Tab ---- */
+  .log-console {
+    flex: 1; min-height: 0; overflow-y: auto;
+    background: #0F172A; color: #E2E8F0; border-radius: 8px; padding: 12px;
+    font-family: "Cascadia Code", Consolas, "Microsoft YaHei UI", monospace;
+    font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word;
+    user-select: text;
+  }
+  .log-head { color: #60A5FA; font-weight: 700; }
+  .log-cmd { color: #94A3B8; }
+  .log-ok { color: #34D399; }
+  .log-warn { color: #FBBF24; }
+  .log-err { color: #F87171; }
+
+  /* ---- Footer & Toast ---- */
+  .statusbar {
+    height: 28px; flex-shrink: 0; background: var(--surface);
+    border-top: 1px solid var(--border); padding: 0 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11.5px; color: var(--text-muted);
+  }
+  .statusbar a { color: var(--primary); cursor: pointer; text-decoration: none; }
+  .statusbar a:hover { text-decoration: underline; }
+
+  .toast {
+    position: fixed; right: 20px; bottom: 38px;
+    background: #0F172A; color: #FFFFFF; padding: 10px 16px; border-radius: 8px;
+    font-size: 12.5px; font-weight: 500; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+    opacity: 0; transform: translateY(10px); pointer-events: none;
+    transition: all 0.22s ease; z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">B</div>
+      <div class="brand-title">BOSS 直聘抓取桌面端</div>
+      <span class="badge" id="verBadge">独立版</span>
+    </div>
+
+    <div class="status-pill offline" id="cdpPill">
+      <span class="dot"></span>
+      <span id="cdpText">检测 CDP 中...</span>
+    </div>
+
+    <div class="sched-pill" id="topSchedPill" onclick="switchTab('schedule')" title="点击管理定时任务">
+      ⏰ <span id="topSchedText">定时任务: 0 启用</span>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="inline-field">
+      <span>浏览器</span>
+      <select id="browserSelect" style="width: 84px;">
+        <option value="chrome">Chrome</option>
+        <option value="edge">Edge</option>
+      </select>
+    </div>
+
+    <div class="inline-field">
+      <span>端口</span>
+      <input type="number" id="cdpPort" value="9222" min="1024" max="65535" style="width: 74px;" />
+    </div>
+
+    <button class="btn btn-success" id="btnSetup" onclick="startTask('setup')">🚀 启动登录</button>
+    <button class="btn" id="btnCheck" onclick="startTask('check')">🔍 检查</button>
+    <button class="btn" id="btnSmoke" onclick="startTask('smoke')" title="验证 API 明文薪资（不写结果文件）">🧪 测活</button>
+    <button class="btn" id="btnStopBrowser" onclick="startTask('stop')">🛑 关浏览器</button>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="main-body">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-scroll">
+        <div class="card">
+          <div class="card-title">1. 基础搜索条件</div>
+          <div class="field-grid">
+            <div class="field span-2">
+              <label>搜索关键词</label>
+              <input type="text" id="keyword" placeholder="如：AI Agent、Python、前端" />
+            </div>
+            <div class="field">
+              <label>城市（全国 370+）</label>
+              <input type="text" id="city" list="cityList" placeholder="上海 / 杭州 / 深圳" />
+              <datalist id="cityList"></datalist>
+            </div>
+            <div class="field">
+              <label>抓取页数（1–20）</label>
+              <input type="number" id="pages" value="3" min="1" max="20" />
+            </div>
+            <div class="field span-2">
+              <label>目标公司白名单（本地过滤，逗号分隔）</label>
+              <input type="text" id="company" placeholder="可选，如：字节跳动,阿里巴巴" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>2. 多维筛选（选填）</span>
+            <button class="btn btn-xs" onclick="resetFilters()">重置</button>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label>薪资范围</label><select id="f_salary"></select></div>
+            <div class="field"><label>经验要求</label><select id="f_experience"></select></div>
+            <div class="field"><label>学历要求</label><select id="f_degree"></select></div>
+            <div class="field"><label>公司规模</label><select id="f_scale"></select></div>
+            <div class="field"><label>融资阶段</label><select id="f_stage"></select></div>
+            <div class="field"><label>所属行业</label><select id="f_industry"></select></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">3. 抓取行为与导出</div>
+          <div class="field-grid">
+            <div class="field">
+              <label>详情上限（0=全部）</label>
+              <input type="number" id="maxDetails" value="0" min="0" max="500" />
+            </div>
+            <div class="field">
+              <label>导出格式</label>
+              <select id="formatSelect">
+                <option value="json">仅 JSON</option>
+                <option value="csv">JSON + CSV</option>
+              </select>
+            </div>
+          </div>
+          <label class="check-row"><input type="checkbox" id="detailCheck" checked /> 抓取详情页 JD（含完整职位描述）</label>
+          <label class="check-row"><input type="checkbox" id="analysisCheck" checked /> 抓取后输出统计分析日志</label>
+          <label class="check-row"><input type="checkbox" id="closeChromeCheck" /> 单次抓取成功后自动关浏览器</label>
+          <label class="check-row"><input type="checkbox" id="noWaitLoginCheck" /> 启动浏览器时不等待登录检测</label>
+        </div>
+
+        <div class="card">
+          <details class="adv-box">
+            <summary>4. 高级文件选项（选填）</summary>
+            <div class="adv-inner">
+              <div class="field">
+                <label>自定义输出 JSON 路径</label>
+                <div class="input-with-btn">
+                  <input type="text" id="outputPath" placeholder="留空存入默认 job-result 目录" />
+                  <button class="btn btn-sm" onclick="pickFileInto('save_output', 'outputPath')">选择</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>合并已有 JSON 去重 (--merge)</label>
+                <div class="input-with-btn">
+                  <input type="text" id="mergePath" placeholder="可选" />
+                  <button class="btn btn-sm" onclick="pickFileInto('open_json', 'mergePath')">选择</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>新增对比基准 (--diff-base)</label>
+                <div class="input-with-btn">
+                  <input type="text" id="diffBase" placeholder="可选，留空自动匹配历史结果" />
+                  <button class="btn btn-sm" onclick="pickFileInto('open_json', 'diffBase')">选择</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="action-footer">
+        <div class="action-buttons">
+          <button class="btn btn-primary" id="btnScrape" onclick="startTask('scrape')">▶ 单次抓取</button>
+          <button class="btn btn-danger" id="btnStopTask" onclick="stopTask()" disabled>■ 停止</button>
+        </div>
+        <button class="btn btn-sm" style="width:100%;" onclick="addCurrentToBatch()">➕ 将当前左侧条件加入批量轮询队列</button>
+        <div class="cmd-preview" id="cmdPreview" title="点击复制等效命令" onclick="copyCommandPreview()">正在生成命令预览...</div>
+      </div>
+    </aside>
+
+    <!-- Right Multi-Tab Workspace -->
+    <section class="workspace">
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="jobs" onclick="switchTab('jobs')">
+          📋 岗位看板 <span class="tab-pill" id="tabJobCount">0</span>
+        </button>
+        <button class="tab-btn" data-tab="batch" onclick="switchTab('batch')">
+          🔄 批量轮询 <span class="tab-pill" id="tabBatchCount">0</span>
+        </button>
+        <button class="tab-btn" data-tab="schedule" onclick="switchTab('schedule')">
+          ⏰ 定时任务 <span class="tab-pill" id="tabSchedCount">0</span>
+        </button>
+        <button class="tab-btn" data-tab="summary" onclick="switchTab('summary')">
+          📊 市场分析 & 提示词
+        </button>
+        <button class="tab-btn" data-tab="logs" onclick="switchTab('logs')">
+          🖥️ 运行日志 <span class="tab-running-dot" id="logRunDot" style="display:none;"></span>
+        </button>
+      </div>
+
+      <!-- Tab 1: Jobs -->
+      <div class="tab-panel active" id="panel-jobs">
+        <div class="toolbar-row">
+          <select class="file-select" id="resultFileSelect" onchange="onResultFileChange()"></select>
+          <button class="btn" onclick="refreshResultFiles(false)">🔄 刷新</button>
+          <button class="btn" onclick="openExternalJson()">📂 打开 JSON</button>
+          <button class="btn" onclick="openResultDir()">📁 结果目录</button>
+          <button class="btn btn-primary" onclick="exportFilteredCsv()">⬇ 导出筛选 CSV</button>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi-card"><span class="kpi-label">当前匹配岗位</span><span class="kpi-val blue" id="kpiShown">0</span></div>
+          <div class="kpi-card"><span class="kpi-label">本次新增 🆕</span><span class="kpi-val orange" id="kpiNew">0</span></div>
+          <div class="kpi-card"><span class="kpi-label">Boss 活跃</span><span class="kpi-val green" id="kpiActive">0</span></div>
+          <div class="kpi-card"><span class="kpi-label">含详情 JD</span><span class="kpi-val" id="kpiDetails">0</span></div>
+        </div>
+
+        <div class="toolbar-row">
+          <input type="text" id="tableSearch" placeholder="实时过滤：职位 / 公司 / 商圈 / 技能 / JD（空格分隔多条件）" style="flex:1; min-width:220px;" oninput="renderJobsTable()" />
+          <select id="sortSelect" onchange="renderJobsTable()" style="width: 140px;">
+            <option value="default">默认抓取顺序</option>
+            <option value="salary_desc">薪资从高到低</option>
+            <option value="salary_asc">薪资从低到高</option>
+            <option value="new_first">本次新增优先</option>
+          </select>
+          <label class="check-row" style="margin:0;"><input type="checkbox" id="onlyNewCheck" onchange="renderJobsTable()" /> 仅看新增</label>
+          <label class="check-row" style="margin:0;"><input type="checkbox" id="onlyActiveCheck" onchange="renderJobsTable()" /> 仅看活跃</label>
+        </div>
+
+        <div class="jobs-split">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:52px;">状态</th>
+                  <th>职位名称</th>
+                  <th style="width:108px;">薪资</th>
+                  <th>公司</th>
+                  <th>规模 / 融资</th>
+                  <th>地点</th>
+                  <th>经验 / 学历</th>
+                  <th style="width:80px;">Boss 活跃</th>
+                  <th>技能标签</th>
+                </tr>
+              </thead>
+              <tbody id="jobsTbody">
+                <tr><td colspan="9" style="text-align:center; padding:40px; color:#94A3B8;">暂无数据，首次使用请先点击顶部「启动登录」再抓取</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="detail-pane">
+            <div class="detail-title" id="dTitle">点击左侧岗位查看详情</div>
+            <div class="detail-salary" id="dSalary"></div>
+            <div class="detail-meta" id="dMeta"></div>
+            <div class="toolbar-row" id="dActions" style="display:none;">
+              <button class="btn btn-sm btn-primary" onclick="openCurrentJobUrl()">🌐 打开岗位页</button>
+              <button class="btn btn-sm" onclick="openCurrentCompanyUrl()">🏢 公司主页</button>
+              <button class="btn btn-sm" onclick="copyCurrentJob()">📋 复制信息</button>
+            </div>
+            <div class="chip-group" id="dChips"></div>
+            <div style="font-weight:700; font-size:12px; color:#334155;">岗位详情 JD</div>
+            <div class="jd-box" id="dJd">选中左侧任意岗位即可查看详情，双击行可直接打开原岗位网页。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Batch Polling -->
+      <div class="tab-panel" id="panel-batch">
+        <div class="batch-banner">
+          <div class="progress-wrap">
+            <div style="display:flex; justify-content:space-between; font-size:12.5px;">
+              <strong id="batchStatusTitle">批量轮询空闲 · 配置好下方任务队列即可一键串行轮询</strong>
+              <span id="batchStatusSub" style="color:#475569;"></span>
+            </div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" id="batchProgressFill"></div></div>
+          </div>
+          <button class="btn btn-primary" id="btnStartBatch" onclick="startBatchPolling()">▶ 开始批量轮询</button>
+          <button class="btn btn-danger" id="btnStopBatch" onclick="stopTask()" disabled>■ 停止队列</button>
+        </div>
+
+        <div class="batch-top-grid">
+          <div class="soft-box">
+            <h4>
+              <span>⚡ 快捷批量生成器（关键词 × 城市组合展开）</span>
+              <button class="btn btn-xs btn-primary" onclick="generateBatchMatrix()">➕ 批量生成到队列</button>
+            </h4>
+            <div class="field-grid">
+              <div class="field">
+                <label>多个关键词（逗号或换行分隔）</label>
+                <input type="text" id="bGenKeywords" placeholder="例如：AI Agent, Python后端, 前端" />
+              </div>
+              <div class="field">
+                <label>多个城市（逗号分隔）</label>
+                <input type="text" id="bGenCities" placeholder="例如：上海, 杭州, 深圳" />
+              </div>
+              <div class="field">
+                <label>每任务页数 / 导出格式</label>
+                <div style="display:flex; gap:6px;">
+                  <input type="number" id="bGenPages" value="3" min="1" max="20" style="width:74px;" />
+                  <select id="bGenFormat" style="flex:1;">
+                    <option value="json">仅 JSON</option>
+                    <option value="csv">JSON + CSV</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label>目标公司过滤（选填）</label>
+                <input type="text" id="bGenCompany" placeholder="可选，留空不限" />
+              </div>
+            </div>
+            <label class="check-row"><input type="checkbox" id="bGenDetail" checked /> 新生成的任务默认抓取详情页 JD</label>
+          </div>
+
+          <div class="soft-box">
+            <h4>
+              <span>🛡️ 轮询节奏与防风控保护</span>
+              <button class="btn btn-xs" onclick="persistBatchConfig(true)">💾 保存队列</button>
+            </h4>
+            <div class="field-grid">
+              <div class="field">
+                <label>任务间隔冷却（秒）</label>
+                <input type="number" id="bDelaySec" value="20" min="0" max="600" onchange="persistBatchConfig()" />
+              </div>
+              <div class="field">
+                <label>随机抖动附加（0~N秒）</label>
+                <input type="number" id="bJitterSec" value="15" min="0" max="300" onchange="persistBatchConfig()" />
+              </div>
+              <div class="field">
+                <label>轮询轮次（0 = 无限循环）</label>
+                <input type="number" id="bRounds" value="1" min="0" max="999" onchange="persistBatchConfig()" />
+              </div>
+              <div class="field">
+                <label>轮次间隔（分钟，多轮生效）</label>
+                <input type="number" id="bRoundInterval" value="60" min="1" max="1440" onchange="persistBatchConfig()" />
+              </div>
+            </div>
+            <label class="check-row"><input type="checkbox" id="bStopOnRisk" checked onchange="persistBatchConfig()" /> 遇到登录失效/平台风控时自动中止队列（推荐）</label>
+            <label class="check-row"><input type="checkbox" id="bUseGlobalFilters" checked onchange="persistBatchConfig()" /> 继承左侧 6 维筛选条件（薪资/经验/学历等）</label>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <strong style="font-size:12.5px; color:#1E293B;">任务队列清单</strong>
+          <div class="spacer"></div>
+          <button class="btn btn-sm" onclick="addCurrentToBatch()">➕ 加入左侧当前配置</button>
+          <button class="btn btn-sm" onclick="toggleAllBatchItems(true)">全选</button>
+          <button class="btn btn-sm" onclick="toggleAllBatchItems(false)">全不选</button>
+          <button class="btn btn-sm" onclick="clearBatchQueue()">🗑 清空队列</button>
+        </div>
+
+        <div class="table-wrap" style="flex:1;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:44px;">启用</th>
+                <th>关键词</th>
+                <th style="width:92px;">城市</th>
+                <th style="width:74px;">页数</th>
+                <th>公司过滤</th>
+                <th style="width:68px;">抓 JD</th>
+                <th style="width:76px;">格式</th>
+                <th style="width:128px;">执行状态</th>
+                <th style="width:118px;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="batchTbody">
+              <tr><td colspan="9" style="text-align:center; padding:36px; color:#94A3B8;">队列为空，可使用上方「快捷批量生成器」或点击「加入左侧当前配置」</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Scheduled Tasks -->
+      <div class="tab-panel" id="panel-schedule">
+        <div class="soft-box" style="display:flex; align-items:center; justify-content:space-between; background:#FFFBEB; border-color:#FDE68A;">
+          <span style="color:#92400E; font-size:12.5px;">
+            💡 <b>定时任务说明</b>：本软件打开（含最小化挂机）期间后台自动守护触发，规则永久保存在本地；建议勾选「自动唤醒专用浏览器」以复用已登录态。
+          </span>
+          <span id="schedNowClock" style="font-weight:700; color:#92400E; font-family:Consolas, monospace;"></span>
+        </div>
+
+        <div class="sched-grid">
+          <!-- Left: Create / Edit Form -->
+          <div class="sched-form-col">
+            <div class="soft-box" style="display:flex; flex-direction:column; gap:10px;">
+              <h4>
+                <span id="schedFormTitle">➕ 新建定时任务</span>
+                <button class="btn btn-xs" id="btnCancelEditSched" style="display:none;" onclick="resetSchedForm()">取消编辑</button>
+              </h4>
+              <input type="hidden" id="sEditId" value="" />
+
+              <div class="field">
+                <label>定时任务名称</label>
+                <input type="text" id="sName" placeholder="如：每日早间 AI 岗位巡检" />
+              </div>
+
+              <div class="field">
+                <label>执行目标</label>
+                <select id="sTargetType" onchange="onSchedTargetChange()">
+                  <option value="batch">执行「批量轮询」队列中全部已启用任务</option>
+                  <option value="single">执行单个指定抓取任务</option>
+                </select>
+              </div>
+
+              <div id="sSingleBox" style="display:none; background:#FFFFFF; border:1px solid var(--border); border-radius:6px; padding:9px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <span style="font-size:11.5px; font-weight:700; color:#334155;">单任务参数</span>
+                  <button class="btn btn-xs" onclick="fillSchedFromSidebar()">填入左侧当前条件</button>
+                </div>
+                <div class="field-grid">
+                  <div class="field span-2"><label>关键词</label><input type="text" id="sKeyword" placeholder="AI Agent" /></div>
+                  <div class="field"><label>城市</label><input type="text" id="sCity" list="cityList" placeholder="上海" /></div>
+                  <div class="field"><label>页数</label><input type="number" id="sPages" value="3" min="1" max="20" /></div>
+                  <div class="field span-2"><label>公司过滤（选填）</label><input type="text" id="sCompany" placeholder="逗号分隔" /></div>
+                </div>
+                <label class="check-row"><input type="checkbox" id="sDetail" checked /> 抓取详情页 JD</label>
+              </div>
+
+              <div class="field">
+                <label>触发周期模式</label>
+                <select id="sMode" onchange="onSchedModeChange()">
+                  <option value="daily">每天固定时刻执行（支持指定星期）</option>
+                  <option value="interval">固定间隔循环执行（每 N 分钟）</option>
+                </select>
+              </div>
+
+              <div id="sDailyBox">
+                <div class="field" style="margin-bottom:8px;">
+                  <label>触发时间（24 小时制）</label>
+                  <input type="time" id="sDailyTime" value="09:30" />
+                </div>
+                <div class="field">
+                  <label style="display:flex; justify-content:space-between;">
+                    <span>执行星期</span>
+                    <span>
+                      <a href="#" onclick="setWeekdays([0,1,2,3,4,5,6]);return false;" style="color:#2563EB; text-decoration:none; margin-right:6px;">每天</a>
+                      <a href="#" onclick="setWeekdays([0,1,2,3,4]);return false;" style="color:#2563EB; text-decoration:none;">工作日</a>
+                    </span>
+                  </label>
+                  <div class="weekday-pills" id="sWeekdayPills">
+                    <span class="wd-pill active" data-wd="0" onclick="toggleWd(this)">周一</span>
+                    <span class="wd-pill active" data-wd="1" onclick="toggleWd(this)">周二</span>
+                    <span class="wd-pill active" data-wd="2" onclick="toggleWd(this)">周三</span>
+                    <span class="wd-pill active" data-wd="3" onclick="toggleWd(this)">周四</span>
+                    <span class="wd-pill active" data-wd="4" onclick="toggleWd(this)">周五</span>
+                    <span class="wd-pill active" data-wd="5" onclick="toggleWd(this)">周六</span>
+                    <span class="wd-pill active" data-wd="6" onclick="toggleWd(this)">周日</span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="sIntervalBox" style="display:none;">
+                <div class="field">
+                  <label>循环间隔（分钟）</label>
+                  <input type="number" id="sIntervalMin" value="60" min="1" max="10080" />
+                  <div class="preset-row">
+                    <span class="preset-chip" onclick="document.getElementById('sIntervalMin').value=30">30 分钟</span>
+                    <span class="preset-chip" onclick="document.getElementById('sIntervalMin').value=60">1 小时</span>
+                    <span class="preset-chip" onclick="document.getElementById('sIntervalMin').value=180">3 小时</span>
+                    <span class="preset-chip" onclick="document.getElementById('sIntervalMin').value=360">6 小时</span>
+                    <span class="preset-chip" onclick="document.getElementById('sIntervalMin').value=720">12 小时</span>
+                    <span class="preset-chip" onclick="document.getElementById('sIntervalMin').value=1440">24 小时</span>
+                  </div>
+                </div>
+              </div>
+
+              <label class="check-row"><input type="checkbox" id="sAutoLaunch" checked /> 触发时若浏览器未运行，自动拉起专用浏览器</label>
+              <label class="check-row"><input type="checkbox" id="sEnabled" checked /> 保存后立即启用</label>
+
+              <button class="btn btn-primary" style="height:36px; margin-top:4px;" onclick="saveScheduleRule()">💾 保存定时任务</button>
+            </div>
+          </div>
+
+          <!-- Right: Active Schedule List -->
+          <div class="sched-list-col" id="schedListContainer">
+            <div class="soft-box" style="text-align:center; padding:44px; color:#94A3B8;">
+              还没有配置定时任务，可在左侧创建一个每日巡检或定时轮询规则。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Summary & Prompt -->
+      <div class="tab-panel" id="panel-summary">
+        <div class="toolbar-row">
+          <span id="summarySourceInfo" style="font-weight:700; color:#1E293B; flex:1;">当前数据源：未加载</span>
+          <input type="text" id="summaryCompany" placeholder="按公司二次过滤统计（逗号分隔）" style="width:210px;" />
+          <select id="summaryTop" style="width:88px;">
+            <option value="8">Top 8</option>
+            <option value="12" selected>Top 12</option>
+            <option value="20">Top 20</option>
+          </select>
+          <button class="btn btn-primary" onclick="refreshSummary()">📊 重新统计</button>
+          <button class="btn" onclick="copySummaryText()">📋 复制摘要</button>
+          <button class="btn btn-success" onclick="copyPromptText()">✨ 复制 AI 提示词</button>
+        </div>
+
+        <div class="summary-split">
+          <div class="charts-col" id="chartsContainer">
+            <div class="chart-card wide" style="color:#94A3B8; text-align:center; padding:36px;">
+              加载岗位结果后，这里会自动渲染薪资、技能、经验、学历、商圈与公司分布图。
+            </div>
+          </div>
+
+          <div class="prompt-col">
+            <div style="font-weight:700; color:#0F172A;">求职材料优化提示词（可直接发给 AI）</div>
+            <textarea id="promptBox" placeholder="加载结果后自动生成..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Logs -->
+      <div class="tab-panel" id="panel-logs">
+        <div class="toolbar-row">
+          <span id="taskStateText" style="font-weight:700; color:#334155; flex:1;">当前状态：空闲</span>
+          <label class="check-row" style="margin:0;"><input type="checkbox" id="autoScrollLog" checked /> 自动滚底</label>
+          <button class="btn btn-sm" onclick="copyLogs()">📋 复制日志</button>
+          <button class="btn btn-sm" onclick="clearLogs()">🧹 清空</button>
+        </div>
+        <div class="log-console" id="logConsole">等待任务启动...</div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="statusbar">
+    <span>核心引擎已内置 · 无需安装 Python · <a onclick="openUserDataDir()">打开本地配置目录</a></span>
+    <span id="resultDirLabel"></span>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+
+  const state = {
+    allJobs: [],
+    filteredJobs: [],
+    selectedJob: null,
+    currentFilePath: '',
+    summaryText: '',
+    logCursor: 0,
+    lastScrapeSeq: 0,
+    isRunning: false,
+    pollTimer: null,
+    batchConfig: { delay_sec: 20, jitter_sec: 15, rounds: 1, round_interval_min: 60, stop_on_risk: true, use_global_filters: true, items: [] },
+    batchLive: { active: false, item_statuses: {} },
+    schedules: [],
+  };
+
+  function api() { return window.pywebview && window.pywebview.api; }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  }
+
+  async function copyText(text, successMsg) {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(successMsg || '已复制到剪贴板');
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+      showToast(successMsg || '已复制到剪贴板');
+    }
+  }
+
+  // ---------------- Form & Single Task ----------------
+  function collectParams() {
+    return {
+      browser: document.getElementById('browserSelect').value,
+      cdp_port: parseInt(document.getElementById('cdpPort').value || '9222', 10),
+      keyword: document.getElementById('keyword').value.trim() || 'AI Agent',
+      city: document.getElementById('city').value.trim() || '上海',
+      pages: Math.max(1, Math.min(20, parseInt(document.getElementById('pages').value || '3', 10))),
+      company: document.getElementById('company').value.trim(),
+      salary: document.getElementById('f_salary').value,
+      experience: document.getElementById('f_experience').value,
+      degree: document.getElementById('f_degree').value,
+      scale: document.getElementById('f_scale').value,
+      stage: document.getElementById('f_stage').value,
+      industry: document.getElementById('f_industry').value,
+      detail: document.getElementById('detailCheck').checked,
+      max_details: parseInt(document.getElementById('maxDetails').value || '0', 10),
+      format: document.getElementById('formatSelect').value,
+      analysis: document.getElementById('analysisCheck').checked,
+      close_chrome: document.getElementById('closeChromeCheck').checked,
+      no_wait_login: document.getElementById('noWaitLoginCheck').checked,
+      output_path: document.getElementById('outputPath').value.trim(),
+      merge_path: document.getElementById('mergePath').value.trim(),
+      diff_base: document.getElementById('diffBase').value.trim(),
+    };
+  }
+
+  async function updateCommandPreview() {
+    if (!api()) return;
+    const cmd = await api().preview_command(collectParams());
+    document.getElementById('cmdPreview').textContent = '等效命令: ' + cmd;
+  }
+
+  async function copyCommandPreview() {
+    const txt = document.getElementById('cmdPreview').textContent.replace(/^等效命令:\s*/, '');
+    await copyText(txt, '已复制等效命令');
+  }
+
+  function resetFilters() {
+    ['f_salary', 'f_experience', 'f_degree', 'f_scale', 'f_stage', 'f_industry'].forEach(id => {
+      document.getElementById(id).selectedIndex = 0;
+    });
+    document.getElementById('company').value = '';
+    updateCommandPreview();
+  }
+
+  function renderCdpStatus(cdp) {
+    const pill = document.getElementById('cdpPill');
+    const txt = document.getElementById('cdpText');
+    if (cdp && cdp.online) {
+      pill.className = 'status-pill online';
+      txt.textContent = `CDP 在线 :${cdp.port} (${(cdp.browser || 'CDP').split('/')[0]})`;
+    } else {
+      pill.className = 'status-pill offline';
+      txt.textContent = `CDP 未连接 :${(cdp && cdp.port) || document.getElementById('cdpPort').value}`;
+    }
+  }
+
+  async function refreshCdp() {
+    if (!api()) return;
+    const port = parseInt(document.getElementById('cdpPort').value || '9222', 10);
+    renderCdpStatus(await api().check_cdp(port));
+  }
+
+  function setRunningUI(running, label) {
+    state.isRunning = running;
+    ['btnScrape', 'btnSetup', 'btnCheck', 'btnSmoke', 'btnStopBrowser', 'btnStartBatch'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = running;
+    });
+    document.getElementById('btnStopTask').disabled = !running;
+    document.getElementById('btnStopBatch').disabled = !running;
+    document.getElementById('logRunDot').style.display = running ? 'inline-block' : 'none';
+    const st = document.getElementById('taskStateText');
+    st.textContent = running ? `当前状态：正在执行 [${label || '任务'}] ...` : '当前状态：空闲';
+    st.style.color = running ? '#2563EB' : '#334155';
+  }
+
+  async function startTask(action) {
+    if (!api()) return;
+    const res = await api().start_task(action, collectParams());
+    if (!res.ok) {
+      showToast('❌ ' + (res.error || '无法启动任务'));
+      return;
+    }
+    switchTab('logs');
+    setRunningUI(true, res.label);
+  }
+
+  async function stopTask() {
+    if (!api()) return;
+    await api().stop_task();
+    showToast('已发送停止指令');
+  }
+
+  // ---------------- Batch Polling ----------------
+  function genId() {
+    return Math.random().toString(36).slice(2, 10);
+  }
+
+  function loadBatchToUI(cfg) {
+    state.batchConfig = Object.assign({
+      delay_sec: 20, jitter_sec: 15, rounds: 1, round_interval_min: 60,
+      stop_on_risk: true, use_global_filters: true, items: [],
+    }, cfg || {});
+    document.getElementById('bDelaySec').value = state.batchConfig.delay_sec;
+    document.getElementById('bJitterSec').value = state.batchConfig.jitter_sec;
+    document.getElementById('bRounds').value = state.batchConfig.rounds;
+    document.getElementById('bRoundInterval').value = state.batchConfig.round_interval_min;
+    document.getElementById('bStopOnRisk').checked = !!state.batchConfig.stop_on_risk;
+    document.getElementById('bUseGlobalFilters').checked = !!state.batchConfig.use_global_filters;
+    renderBatchTable();
+  }
+
+  function collectBatchConfigFromUI() {
+    state.batchConfig.delay_sec = parseInt(document.getElementById('bDelaySec').value || '20', 10);
+    state.batchConfig.jitter_sec = parseInt(document.getElementById('bJitterSec').value || '15', 10);
+    state.batchConfig.rounds = parseInt(document.getElementById('bRounds').value || '1', 10);
+    state.batchConfig.round_interval_min = parseInt(document.getElementById('bRoundInterval').value || '60', 10);
+    state.batchConfig.stop_on_risk = document.getElementById('bStopOnRisk').checked;
+    state.batchConfig.use_global_filters = document.getElementById('bUseGlobalFilters').checked;
+    return state.batchConfig;
+  }
+
+  async function persistBatchConfig(notify = false) {
+    if (!api()) return;
+    const res = await api().save_batch(collectBatchConfigFromUI());
+    if (res.ok && res.batch_config) {
+      state.batchConfig = res.batch_config;
+      renderBatchTable();
+      if (notify) showToast('✅ 批量轮询队列已保存');
+    }
+  }
+
+  function addCurrentToBatch() {
+    const p = collectParams();
+    state.batchConfig.items.push({
+      id: genId(),
+      enabled: true,
+      keyword: p.keyword,
+      city: p.city,
+      pages: p.pages,
+      company: p.company,
+      detail: p.detail,
+      max_details: p.max_details,
+      format: p.format,
+      filters: {
+        scale: p.scale, stage: p.stage, salary: p.salary,
+        experience: p.experience, degree: p.degree, industry: p.industry,
+      },
+    });
+    persistBatchConfig(false);
+    switchTab('batch');
+    showToast(`已加入队列：${p.keyword} @ ${p.city}`);
+  }
+
+  function generateBatchMatrix() {
+    const rawKws = document.getElementById('bGenKeywords').value.trim();
+    const rawCities = document.getElementById('bGenCities').value.trim();
+    const kws = rawKws.split(/[,，、;\n]+/).map(s => s.trim()).filter(Boolean);
+    const cities = rawCities.split(/[,，、;\n]+/).map(s => s.trim()).filter(Boolean);
+    if (!kws.length || !cities.length) {
+      showToast('⚠️ 请同时输入至少 1 个关键词和 1 个城市');
+      return;
+    }
+    const pages = Math.max(1, Math.min(20, parseInt(document.getElementById('bGenPages').value || '3', 10)));
+    const fmt = document.getElementById('bGenFormat').value;
+    const company = document.getElementById('bGenCompany').value.trim();
+    const detail = document.getElementById('bGenDetail').checked;
+
+    const existingKeys = new Set(
+      state.batchConfig.items.map(it => `${it.keyword.toLowerCase()}@@${it.city}@@${(it.company || '').toLowerCase()}`)
+    );
+    let added = 0;
+    for (const kw of kws) {
+      for (const city of cities) {
+        const key = `${kw.toLowerCase()}@@${city}@@${company.toLowerCase()}`;
+        if (existingKeys.has(key)) continue;
+        existingKeys.add(key);
+        state.batchConfig.items.push({
+          id: genId(), enabled: true, keyword: kw, city, pages, company, detail, max_details: 0, format: fmt, filters: {},
+        });
+        added++;
+      }
+    }
+    persistBatchConfig(false);
+    showToast(added ? `✅ 已批量生成 ${added} 条轮询任务` : '所有组合已在队列中，未重复添加');
+  }
+
+  function updateBatchItem(idx, key, val) {
+    const it = state.batchConfig.items[idx];
+    if (!it) return;
+    it[key] = val;
+    persistBatchConfig(false);
+  }
+
+  function moveBatchItem(idx, delta) {
+    const items = state.batchConfig.items;
+    const target = idx + delta;
+    if (target < 0 || target >= items.length) return;
+    const tmp = items[idx];
+    items[idx] = items[target];
+    items[target] = tmp;
+    persistBatchConfig(false);
+  }
+
+  function removeBatchItem(idx) {
+    state.batchConfig.items.splice(idx, 1);
+    persistBatchConfig(false);
+  }
+
+  function toggleAllBatchItems(checked) {
+    state.batchConfig.items.forEach(it => it.enabled = checked);
+    persistBatchConfig(false);
+  }
+
+  function clearBatchQueue() {
+    state.batchConfig.items = [];
+    persistBatchConfig(false);
+    showToast('已清空批量队列');
+  }
+
+  async function startBatchPolling() {
+    if (!api()) return;
+    const res = await api().start_batch(collectBatchConfigFromUI(), collectParams());
+    if (!res.ok) {
+      showToast('❌ ' + (res.error || '无法启动批量轮询'));
+      return;
+    }
+    setRunningUI(true, `批量轮询（${res.count} 条）`);
+    showToast(`🚀 开始批量轮询，共 ${res.count} 条任务`);
+  }
+
+  function renderBatchTable() {
+    const items = state.batchConfig.items || [];
+    const enabledCnt = items.filter(it => it.enabled).length;
+    document.getElementById('tabBatchCount').textContent = enabledCnt;
+
+    const tbody = document.getElementById('batchTbody');
+    if (!items.length) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:36px; color:#94A3B8;">队列为空，可使用上方「快捷批量生成器」或点击左侧「加入批量轮询队列」</td></tr>';
+      return;
+    }
+    const statusMap = (state.batchLive && state.batchLive.item_statuses) || {};
+    tbody.innerHTML = items.map((it, idx) => {
+      const st = statusMap[it.id] || { status: 'pending', msg: it.enabled ? '待执行' : '已禁用', finished_at: '' };
+      const stCls = 'st-' + (st.status || 'pending');
+      const stLabel = st.finished_at ? `${st.msg} (${st.finished_at})` : st.msg;
+      return `
+        <tr>
+          <td><input type="checkbox" ${it.enabled ? 'checked' : ''} onchange="updateBatchItem(${idx}, 'enabled', this.checked)" /></td>
+          <td><input type="text" value="${esc(it.keyword)}" style="width:100%; padding:3px 6px;" onchange="updateBatchItem(${idx}, 'keyword', this.value.trim())" /></td>
+          <td><input type="text" value="${esc(it.city)}" list="cityList" style="width:82px; padding:3px 6px;" onchange="updateBatchItem(${idx}, 'city', this.value.trim())" /></td>
+          <td><input type="number" value="${it.pages}" min="1" max="20" style="width:60px; padding:3px 6px;" onchange="updateBatchItem(${idx}, 'pages', parseInt(this.value||'3',10))" /></td>
+          <td><input type="text" value="${esc(it.company || '')}" placeholder="不限" style="width:100%; padding:3px 6px;" onchange="updateBatchItem(${idx}, 'company', this.value.trim())" /></td>
+          <td><input type="checkbox" ${it.detail ? 'checked' : ''} onchange="updateBatchItem(${idx}, 'detail', this.checked)" /></td>
+          <td>
+            <select style="padding:3px 4px;" onchange="updateBatchItem(${idx}, 'format', this.value)">
+              <option value="json" ${it.format === 'json' ? 'selected' : ''}>JSON</option>
+              <option value="csv" ${it.format === 'csv' ? 'selected' : ''}>CSV</option>
+            </select>
+          </td>
+          <td><span class="st-tag ${stCls}">${esc(stLabel)}</span></td>
+          <td>
+            <button class="btn btn-xs" onclick="moveBatchItem(${idx}, -1)" title="上移">↑</button>
+            <button class="btn btn-xs" onclick="moveBatchItem(${idx}, 1)" title="下移">↓</button>
+            <button class="btn btn-xs" onclick="removeBatchItem(${idx})" title="删除" style="color:#DC2626;">✕</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function updateBatchBanner(bstate) {
+    state.batchLive = bstate || { active: false, item_statuses: {} };
+    const title = document.getElementById('batchStatusTitle');
+    const sub = document.getElementById('batchStatusSub');
+    const fill = document.getElementById('batchProgressFill');
+
+    const total = bstate.total_items || 0;
+    const done = (bstate.succeeded || 0) + (bstate.failed || 0);
+    const pct = total > 0 ? Math.min(100, Math.round(((bstate.current_index + (bstate.phase === 'running' ? 0.5 : 1)) / total) * 100)) : 0;
+
+    if (bstate.active) {
+      const rTxt = bstate.total_rounds === 0 ? `第 ${bstate.current_round} 轮（无限循环）` : `第 ${bstate.current_round}/${bstate.total_rounds} 轮`;
+      if (bstate.phase === 'cooldown') {
+        title.textContent = `⏳ 冷却等待中（防风控）：剩余 ${bstate.cooldown_left} 秒后继续下一条`;
+      } else if (bstate.phase === 'round_wait') {
+        const m = Math.floor(bstate.cooldown_left / 60);
+        const s = bstate.cooldown_left % 60;
+        title.textContent = `⏳ 等待下一轮轮询：剩余 ${m} 分 ${s} 秒`;
+      } else {
+        title.textContent = `🔄 正在执行 ${rTxt} · 第 ${Math.max(1, bstate.current_index + 1)} / ${total} 条`;
+      }
+      sub.textContent = `成功 ${bstate.succeeded || 0} · 失败 ${bstate.failed || 0}`;
+      fill.style.width = `${Math.max(5, pct)}%`;
+    } else if (bstate.phase && bstate.phase !== 'idle') {
+      const map = { done: '✅ 本次批量轮询已全部完成', stopped: '⏹ 批量轮询已手动停止', risk_stopped: '🛑 触发登录失效/风控保护，队列已中止' };
+      title.textContent = map[bstate.phase] || '批量轮询空闲';
+      sub.textContent = `累计成功 ${bstate.succeeded || 0} · 失败 ${bstate.failed || 0}`;
+      fill.style.width = bstate.phase === 'done' ? '100%' : `${pct}%`;
+    } else {
+      title.textContent = '批量轮询空闲 · 配置好下方任务队列即可一键串行轮询';
+      sub.textContent = '';
+      fill.style.width = '0%';
+    }
+    renderBatchTable();
+  }
+
+  // ---------------- Scheduled Tasks ----------------
+  function onSchedTargetChange() {
+    const isSingle = document.getElementById('sTargetType').value === 'single';
+    document.getElementById('sSingleBox').style.display = isSingle ? 'block' : 'none';
+    if (isSingle && !document.getElementById('sKeyword').value.trim()) {
+      fillSchedFromSidebar();
+    }
+  }
+
+  function onSchedModeChange() {
+    const isDaily = document.getElementById('sMode').value === 'daily';
+    document.getElementById('sDailyBox').style.display = isDaily ? 'block' : 'none';
+    document.getElementById('sIntervalBox').style.display = isDaily ? 'none' : 'block';
+  }
+
+  function fillSchedFromSidebar() {
+    const p = collectParams();
+    document.getElementById('sKeyword').value = p.keyword;
+    document.getElementById('sCity').value = p.city;
+    document.getElementById('sPages').value = p.pages;
+    document.getElementById('sCompany').value = p.company;
+    document.getElementById('sDetail').checked = p.detail;
+  }
+
+  function toggleWd(el) { el.classList.toggle('active'); }
+
+  function setWeekdays(days) {
+    const set = new Set(days);
+    document.querySelectorAll('#sWeekdayPills .wd-pill').forEach(el => {
+      el.classList.toggle('active', set.has(Number(el.dataset.wd)));
+    });
+  }
+
+  function getSelectedWeekdays() {
+    const arr = [];
+    document.querySelectorAll('#sWeekdayPills .wd-pill.active').forEach(el => arr.push(Number(el.dataset.wd)));
+    return arr.length ? arr : [0, 1, 2, 3, 4, 5, 6];
+  }
+
+  function resetSchedForm() {
+    document.getElementById('sEditId').value = '';
+    document.getElementById('schedFormTitle').textContent = '➕ 新建定时任务';
+    document.getElementById('btnCancelEditSched').style.display = 'none';
+    document.getElementById('sName').value = '';
+    document.getElementById('sTargetType').value = 'batch';
+    document.getElementById('sMode').value = 'daily';
+    document.getElementById('sDailyTime').value = '09:30';
+    document.getElementById('sIntervalMin').value = 60;
+    document.getElementById('sAutoLaunch').checked = true;
+    document.getElementById('sEnabled').checked = true;
+    setWeekdays([0, 1, 2, 3, 4, 5, 6]);
+    onSchedTargetChange();
+    onSchedModeChange();
+  }
+
+  function editSchedule(id) {
+    const r = state.schedules.find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('sEditId').value = r.id;
+    document.getElementById('schedFormTitle').textContent = '✏️ 编辑定时任务';
+    document.getElementById('btnCancelEditSched').style.display = 'inline-flex';
+    document.getElementById('sName').value = r.name || '';
+    document.getElementById('sTargetType').value = r.target_type || 'batch';
+    document.getElementById('sMode').value = r.mode || 'daily';
+    document.getElementById('sDailyTime').value = r.daily_time || '09:30';
+    document.getElementById('sIntervalMin').value = r.interval_minutes || 60;
+    document.getElementById('sAutoLaunch').checked = !!r.auto_launch_browser;
+    document.getElementById('sEnabled').checked = !!r.enabled;
+    setWeekdays(r.weekdays || [0, 1, 2, 3, 4, 5, 6]);
+    const p = r.params || {};
+    document.getElementById('sKeyword').value = p.keyword || '';
+    document.getElementById('sCity').value = p.city || '上海';
+    document.getElementById('sPages').value = p.pages || 3;
+    document.getElementById('sCompany').value = p.company || '';
+    document.getElementById('sDetail').checked = p.detail !== false;
+    onSchedTargetChange();
+    onSchedModeChange();
+  }
+
+  async function saveScheduleRule() {
+    if (!api()) return;
+    const targetType = document.getElementById('sTargetType').value;
+    const mode = document.getElementById('sMode').value;
+    let name = document.getElementById('sName').value.trim();
+    const baseParams = collectParams();
+
+    let params = {};
+    if (targetType === 'single') {
+      const kw = document.getElementById('sKeyword').value.trim() || baseParams.keyword;
+      const city = document.getElementById('sCity').value.trim() || baseParams.city;
+      params = Object.assign({}, baseParams, {
+        keyword: kw,
+        city,
+        pages: Math.max(1, Math.min(20, parseInt(document.getElementById('sPages').value || '3', 10))),
+        company: document.getElementById('sCompany').value.trim(),
+        detail: document.getElementById('sDetail').checked,
+        output_path: '',
+      });
+      if (!name) name = `定时抓取 ${kw}@${city}`;
+    } else {
+      if (!name) name = mode === 'daily' ? `每日批量轮询 (${document.getElementById('sDailyTime').value})` : `每 ${document.getElementById('sIntervalMin').value} 分钟批量轮询`;
+    }
+
+    const payload = {
+      id: document.getElementById('sEditId').value || undefined,
+      name,
+      target_type: targetType,
+      mode,
+      daily_time: document.getElementById('sDailyTime').value || '09:30',
+      weekdays: getSelectedWeekdays(),
+      interval_minutes: parseInt(document.getElementById('sIntervalMin').value || '60', 10),
+      auto_launch_browser: document.getElementById('sAutoLaunch').checked,
+      enabled: document.getElementById('sEnabled').checked,
+      params,
+    };
+
+    const res = await api().upsert_schedule(payload);
+    if (res.ok) {
+      renderSchedules(res.schedules || []);
+      resetSchedForm();
+      showToast('✅ 定时任务已保存');
+    } else {
+      showToast('❌ ' + (res.error || '保存失败'));
+    }
+  }
+
+  async function toggleSchedule(id, enabled) {
+    const res = await api().toggle_schedule(id, enabled);
+    if (res.ok) {
+      renderSchedules(res.schedules || []);
+      showToast(enabled ? '⏰ 已启用定时任务' : '⏸ 已暂停定时任务');
+    }
+  }
+
+  async function deleteSchedule(id) {
+    const res = await api().delete_schedule(id);
+    if (res.ok) {
+      renderSchedules(res.schedules || []);
+      showToast('已删除定时任务');
+    }
+  }
+
+  async function runScheduleNow(id) {
+    const res = await api().run_schedule_now(id);
+    if (!res.ok) {
+      showToast('❌ ' + (res.error || '试跑失败'));
+      return;
+    }
+    switchTab('logs');
+    showToast('🚀 已立即触发该定时任务');
+  }
+
+  function describeScheduleCycle(r) {
+    if (r.mode === 'interval') {
+      const m = r.interval_minutes || 60;
+      return m >= 60 && m % 60 === 0 ? `每 ${m / 60} 小时循环` : `每 ${m} 分钟循环`;
+    }
+    const wds = r.weekdays || [];
+    let wdTxt = '每天';
+    if (wds.length === 5 && [0,1,2,3,4].every(d => wds.includes(d))) wdTxt = '工作日';
+    else if (wds.length < 7) wdTxt = wds.map(d => WEEKDAYS[d]).join('、');
+    return `${wdTxt} ${r.daily_time}`;
+  }
+
+  function renderSchedules(list) {
+    state.schedules = list || [];
+    const activeCnt = state.schedules.filter(r => r.enabled).length;
+    document.getElementById('tabSchedCount').textContent = activeCnt;
+
+    const container = document.getElementById('schedListContainer');
+    if (!state.schedules.length) {
+      container.innerHTML = '<div class="soft-box" style="text-align:center; padding:44px; color:#94A3B8;">还没有配置定时任务，可在左侧创建一个每日巡检或定时轮询规则。</div>';
+      return;
+    }
+
+    container.innerHTML = state.schedules.map(r => {
+      const targetBadge = r.target_type === 'batch'
+        ? '<span class="st-tag st-running">批量轮询队列</span>'
+        : `<span class="st-tag st-pending">单任务：${esc((r.params && r.params.keyword) || '')} @ ${esc((r.params && r.params.city) || '')}</span>`;
+      const lastInfo = r.last_run_at
+        ? `上次：${esc(r.last_run_at)} · <b style="color:${r.last_status === 'ok' ? '#059669' : '#DC2626'}">${esc(r.last_summary || r.last_status)}</b>（累计 ${r.run_count || 0} 次）`
+        : '尚未执行过';
+      return `
+        <div class="sched-card ${r.enabled ? '' : 'disabled'}">
+          <div class="sched-card-top">
+            <input type="checkbox" ${r.enabled ? 'checked' : ''} onchange="toggleSchedule('${esc(r.id)}', this.checked)" title="启用/暂停" />
+            <span class="sched-name">${esc(r.name)}</span>
+            ${targetBadge}
+            <div class="spacer"></div>
+            <button class="btn btn-xs btn-primary" onclick="runScheduleNow('${esc(r.id)}')">▶ 立即试跑</button>
+            <button class="btn btn-xs" onclick="editSchedule('${esc(r.id)}')">编辑</button>
+            <button class="btn btn-xs" style="color:#DC2626;" onclick="deleteSchedule('${esc(r.id)}')">删除</button>
+          </div>
+          <div class="sched-meta">
+            <span>🕒 周期：<b>${esc(describeScheduleCycle(r))}</b></span>
+            <span class="sched-next">⏭ 下次：${esc(r.next_run_display || '已暂停')}</span>
+            <span>${r.auto_launch_browser ? '🌐 自动唤醒浏览器' : '仅使用已开浏览器'}</span>
+          </div>
+          <div style="font-size:11.5px; color:#64748B;">${lastInfo}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ---------------- Polling Loop ----------------
+  async function pollBackend() {
+    if (!api()) return;
+    const st = await api().poll_state(state.logCursor);
+
+    if (st.logs && st.logs.length) {
+      const box = document.getElementById('logConsole');
+      if (state.logCursor === 0 && box.textContent === '等待任务启动...') box.textContent = '';
+      const frag = document.createDocumentFragment();
+      for (const item of st.logs) {
+        const span = document.createElement('span');
+        span.className = 'log-' + (item.level || 'info');
+        span.textContent = item.text;
+        frag.appendChild(span);
+      }
+      box.appendChild(frag);
+      state.logCursor = st.next_seq;
+      if (document.getElementById('autoScrollLog').checked) box.scrollTop = box.scrollHeight;
+    }
+
+    // Update top schedule badge
+    const topSched = document.getElementById('topSchedText');
+    if (st.active_schedule_count > 0) {
+      topSched.textContent = `定时: ${st.active_schedule_count} 启用 · 下次 ${st.next_schedule_text}`;
+    } else {
+      topSched.textContent = '定时任务: 0 启用';
+    }
+
+    // Update live batch status
+    if (st.batch_state) {
+      updateBatchBanner(st.batch_state);
+    }
+
+    // Sync schedule runtime stats if changed
+    if (st.schedules) {
+      const sig = JSON.stringify(st.schedules.map(x => [x.id, x.enabled, x.last_run_at, x.next_run_display, x.run_count]));
+      if (sig !== state._schedSig) {
+        state._schedSig = sig;
+        renderSchedules(st.schedules);
+      }
+    }
+
+    if (st.scrape_completed_seq > state.lastScrapeSeq) {
+      state.lastScrapeSeq = st.scrape_completed_seq;
+      if (st.last_output_path) {
+        await refreshResultFiles(false);
+        await loadResultFile(st.last_output_path);
+      } else {
+        await refreshResultFiles(true);
+      }
+    }
+
+    if (st.running !== state.isRunning) {
+      setRunningUI(st.running, st.action_label);
+      if (!st.running) {
+        refreshCdp();
+        if (st.mode === 'single' && st.action === 'scrape' && st.exit_code === 0) {
+          switchTab('jobs');
+          showToast('✅ 抓取完成，已自动加载最新结果！');
+        }
+      }
+    } else if (st.running && st.action_label) {
+      document.getElementById('taskStateText').textContent = `当前状态：正在执行 [${st.action_label}] ...`;
+    }
+  }
+
+  async function clearLogs() {
+    if (!api()) return;
+    await api().clear_logs();
+    document.getElementById('logConsole').textContent = '';
+  }
+  async function copyLogs() {
+    await copyText(document.getElementById('logConsole').textContent, '已复制运行日志');
+  }
+
+  // ---------------- Results & Table ----------------
+  async function refreshResultFiles(autoLoadLatest) {
+    if (!api()) return;
+    const files = await api().list_result_files();
+    const sel = document.getElementById('resultFileSelect');
+    const prev = sel.value;
+    sel.innerHTML = '';
+    if (!files.length) {
+      sel.innerHTML = '<option value="">结果目录暂无 JSON 文件（完成首次抓取后自动出现）</option>';
+      return;
+    }
+    for (const f of files) {
+      const opt = document.createElement('option');
+      opt.value = f.path;
+      opt.textContent = f.display;
+      sel.appendChild(opt);
+    }
+    if (autoLoadLatest || !prev || !files.some(f => f.path === prev)) {
+      sel.value = files[0].path;
+      await loadResultFile(files[0].path);
+    } else {
+      sel.value = prev;
+    }
+  }
+
+  async function onResultFileChange() {
+    const val = document.getElementById('resultFileSelect').value;
+    if (val) await loadResultFile(val);
+  }
+
+  async function openExternalJson() {
+    const res = await api().pick_file('open_json');
+    if (res.ok && res.path) await loadResultFile(res.path);
+  }
+
+  async function loadResultFile(path) {
+    const res = await api().load_result_file(path);
+    if (!res.ok) { showToast('❌ 读取失败：' + (res.error || '')); return; }
+    state.currentFilePath = res.path;
+    state.allJobs = res.jobs || [];
+    state.selectedJob = null;
+    document.getElementById('kpiDetails').textContent = res.details_count || 0;
+    renderJobsTable();
+    await refreshSummary();
+  }
+
+  function renderJobsTable() {
+    const q = document.getElementById('tableSearch').value.trim().toLowerCase();
+    const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+    const onlyNew = document.getElementById('onlyNewCheck').checked;
+    const onlyActive = document.getElementById('onlyActiveCheck').checked;
+    const sortMode = document.getElementById('sortSelect').value;
+
+    let rows = state.allJobs.filter(j => {
+      if (onlyNew && !j.is_new) return false;
+      if (onlyActive && !j.boss_active_status) return false;
+      if (tokens.length) {
+        const hay = `${j.title} ${j.boss_name} ${j.location} ${j.skills} ${j.tags} ${j.company_industry} ${j.jd}`.toLowerCase();
+        if (!tokens.every(t => hay.includes(t))) return false;
+      }
+      return true;
+    });
+
+    if (sortMode === 'salary_desc') rows = [...rows].sort((a, b) => (b.salary_mid || 0) - (a.salary_mid || 0));
+    else if (sortMode === 'salary_asc') rows = [...rows].sort((a, b) => (a.salary_mid || 0) - (b.salary_mid || 0));
+    else if (sortMode === 'new_first') rows = [...rows].sort((a, b) => (b.is_new ? 1 : 0) - (a.is_new ? 1 : 0));
+
+    state.filteredJobs = rows;
+    document.getElementById('tabJobCount').textContent = rows.length;
+    document.getElementById('kpiShown').textContent = `${rows.length} / ${state.allJobs.length}`;
+    document.getElementById('kpiNew').textContent = rows.filter(j => j.is_new).length;
+    document.getElementById('kpiActive').textContent = rows.filter(j => !!j.boss_active_status).length;
+
+    const tbody = document.getElementById('jobsTbody');
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:36px; color:#94A3B8;">当前过滤条件下没有匹配的岗位</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map((j, idx) => `
+      <tr data-idx="${idx}" onclick="selectJob(${idx})" ondblclick="openJobLinkByIdx(${idx})">
+        <td>${j.is_new ? '<span class="new-badge">NEW</span>' : ''}</td>
+        <td class="title-cell" title="${esc(j.title)}">${esc(j.title)}</td>
+        <td class="salary-cell">${esc(j.salary || '未标注')}</td>
+        <td title="${esc(j.boss_name)}">${esc(j.boss_name)}</td>
+        <td title="${esc(j.scale_stage)}">${esc(j.scale_stage)}</td>
+        <td title="${esc(j.location)}">${esc(j.location)}</td>
+        <td title="${esc(j.tags)}">${esc(j.tags)}</td>
+        <td>${j.boss_active_status ? `<span class="active-tag">● ${esc(j.boss_active_status)}</span>` : '<span style="color:#CBD5E1;">—</span>'}</td>
+        <td title="${esc(j.skills)}">${esc(j.skills)}</td>
+      </tr>
+    `).join('');
+
+    selectJob(0);
+  }
+
+  function selectJob(idx) {
+    const job = state.filteredJobs[idx];
+    if (!job) return;
+    state.selectedJob = job;
+    document.querySelectorAll('#jobsTbody tr').forEach(tr => tr.classList.toggle('selected', Number(tr.dataset.idx) === idx));
+    document.getElementById('dTitle').textContent = (job.is_new ? '🆕 ' : '') + (job.title || '未命名职位');
+    document.getElementById('dSalary').textContent = job.salary || '薪资未标注';
+    document.getElementById('dMeta').innerHTML = `
+      <div>🏢 <b>${esc(job.boss_name || '-')}</b>　${esc(job.scale_stage || '')}</div>
+      <div>🏷 ${esc(job.company_industry || '-')}　|　📍 ${esc(job.location || '-')}</div>
+      <div>🎓 ${esc(job.tags || '-')}　|　👤 ${esc(job.boss_title || '-')} ${job.boss_active_status ? '· <b style="color:#059669">' + esc(job.boss_active_status) + '</b>' : ''}</div>
+    `;
+    document.getElementById('dActions').style.display = 'flex';
+    const chips = [];
+    if (job.skills) job.skills.split('|').map(s => s.trim()).filter(Boolean).forEach(s => chips.push(`<span class="chip skill">${esc(s)}</span>`));
+    if (job.welfare) job.welfare.split('|').map(s => s.trim()).filter(Boolean).slice(0, 8).forEach(w => chips.push(`<span class="chip">${esc(w)}</span>`));
+    document.getElementById('dChips').innerHTML = chips.join('');
+    document.getElementById('dJd').textContent = job.jd || '（当前结果未包含该岗位详情页 JD，可在左侧勾选「抓取详情页 JD」或点击上方「打开岗位页」查看。）';
+  }
+
+  function openJobLinkByIdx(idx) { const j = state.filteredJobs[idx]; if (j && j.job_link) api().open_external_url(j.job_link); }
+  function openCurrentJobUrl() { if (state.selectedJob && state.selectedJob.job_link) api().open_external_url(state.selectedJob.job_link); }
+  function openCurrentCompanyUrl() { if (state.selectedJob && state.selectedJob.company_link) api().open_external_url(state.selectedJob.company_link); }
+  async function copyCurrentJob() {
+    const j = state.selectedJob; if (!j) return;
+    let txt = `职位：${j.title}\n薪资：${j.salary}\n公司：${j.boss_name}（${j.scale_stage}）\n地点：${j.location}\n要求：${j.tags}\n技能：${j.skills}\n链接：${j.job_link}\n`;
+    if (j.jd) txt += `\nJD：\n${j.jd}\n`;
+    await copyText(txt, '已复制岗位信息');
+  }
+
+  async function exportFilteredCsv() {
+    if (!state.filteredJobs.length) { showToast('当前表格没有可导出的岗位'); return; }
+    const res = await api().export_csv(state.filteredJobs);
+    if (res.ok) showToast(`✅ 已导出 ${res.count} 条岗位到 CSV`);
+    else if (!res.cancelled) showToast('❌ 导出失败：' + (res.error || ''));
+  }
+
+  // ---------------- Summary Charts & Prompt ----------------
+  async function refreshSummary() {
+    if (!state.currentFilePath || !api()) return;
+    const res = await api().generate_summary(
+      state.currentFilePath,
+      document.getElementById('summaryCompany').value.trim(),
+      parseInt(document.getElementById('summaryTop').value || '12', 10)
+    );
+    if (!res.ok) return;
+    state.summaryText = res.summary_text || '';
+    document.getElementById('promptBox').value = res.prompt_text || '';
+
+    const s = res.summary || {};
+    const fname = state.currentFilePath.split(/[\\/]/).pop();
+    document.getElementById('summarySourceInfo').textContent =
+      `数据源：${fname} · 岗位 ${s.total_jobs || 0} 条 / 详情 JD ${s.total_details || 0} 条`;
+
+    const groups = [
+      { title: '💰 薪资区间 Top', items: s.salary_ranges || [], color: '#EA580C', wide: true },
+      { title: '🛠 高频技能标签', items: s.skill_tags || [], color: '#2563EB', wide: false },
+      { title: '📝 JD 高频技术词', items: s.jd_terms || [], color: '#7C3AED', wide: false },
+      { title: '📆 经验要求分布', items: s.experience || [], color: '#059669', wide: false },
+      { title: '🎓 学历要求分布', items: s.degrees || [], color: '#0891B2', wide: false },
+      { title: '📍 热门区域 / 商圈', items: s.districts || [], color: '#D97706', wide: false },
+      { title: '🏢 高频招聘公司', items: s.companies || [], color: '#475569', wide: false },
+    ];
+    document.getElementById('chartsContainer').innerHTML = groups.map(g => {
+      if (!g.items.length) return `<div class="chart-card ${g.wide ? 'wide' : ''}"><h4>${g.title}</h4><div style="color:#94A3B8; font-size:12px;">暂无数据</div></div>`;
+      const maxVal = Math.max(...g.items.map(it => it[1])) || 1;
+      const bars = g.items.map(([name, cnt]) => {
+        const pct = Math.max(4, Math.round((cnt / maxVal) * 100));
+        return `<div class="bar-row"><span class="bar-label" title="${esc(name)}">${esc(name)}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${g.color};"></div></div><span class="bar-cnt">${cnt}</span></div>`;
+      }).join('');
+      return `<div class="chart-card ${g.wide ? 'wide' : ''}"><h4>${g.title}</h4>${bars}</div>`;
+    }).join('');
+  }
+
+  async function copySummaryText() { await copyText(state.summaryText, '已复制市场摘要'); }
+  async function copyPromptText() { await copyText(document.getElementById('promptBox').value.trim(), '✨ 已复制求职优化提示词'); }
+
+  async function pickFileInto(mode, inputId) {
+    const res = await api().pick_file(mode);
+    if (res.ok && res.path) { document.getElementById(inputId).value = res.path; updateCommandPreview(); }
+  }
+  function openResultDir() { api().open_result_dir(); }
+  function openUserDataDir() { api().open_user_data_dir(); }
+
+  function fillSelect(id, options, selectedVal) {
+    const el = document.getElementById(id);
+    el.innerHTML = (options || []).map(o => `<option value="${esc(o.code)}">${esc(o.label)}</option>`).join('');
+    el.value = selectedVal || '';
+  }
+
+  function updateClock() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const el = document.getElementById('schedNowClock');
+    if (el) el.textContent = `当前时间 ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  async function initApp() {
+    if (!api() || window._inited) return;
+    window._inited = true;
+
+    const boot = await api().get_bootstrap();
+    document.getElementById('verBadge').textContent = `${boot.frozen ? '独立 EXE' : 'PyWebView'} · v${boot.version}`;
+    document.getElementById('resultDirLabel').textContent = '结果目录：' + boot.result_dir;
+
+    document.getElementById('cityList').innerHTML = (boot.cities || []).map(c => `<option value="${esc(c)}"></option>`).join('');
+
+    const s = boot.settings || {};
+    document.getElementById('browserSelect').value = s.browser || 'chrome';
+    document.getElementById('cdpPort').value = s.cdp_port || 9222;
+    document.getElementById('keyword').value = s.keyword || 'AI Agent';
+    document.getElementById('city').value = s.city || '上海';
+    document.getElementById('pages').value = s.pages || 3;
+    document.getElementById('company').value = s.company || '';
+    document.getElementById('detailCheck').checked = s.detail !== false;
+    document.getElementById('maxDetails').value = s.max_details || 0;
+    document.getElementById('maxDetails').disabled = !document.getElementById('detailCheck').checked;
+    document.getElementById('formatSelect').value = s.format || 'json';
+    document.getElementById('analysisCheck').checked = s.analysis !== false;
+    document.getElementById('closeChromeCheck').checked = !!s.close_chrome;
+    document.getElementById('noWaitLoginCheck').checked = !!s.no_wait_login;
+    document.getElementById('outputPath').value = s.output_path || '';
+    document.getElementById('mergePath').value = s.merge_path || '';
+    document.getElementById('diffBase').value = s.diff_base || '';
+
+    const f = boot.filters || {};
+    fillSelect('f_salary', f.salary, s.salary);
+    fillSelect('f_experience', f.experience, s.experience);
+    fillSelect('f_degree', f.degree, s.degree);
+    fillSelect('f_scale', f.scale, s.scale);
+    fillSelect('f_stage', f.stage, s.stage);
+    fillSelect('f_industry', f.industry, s.industry);
+
+    loadBatchToUI(boot.batch_config);
+    renderSchedules(boot.schedules || []);
+    renderCdpStatus(boot.cdp);
+    await updateCommandPreview();
+    await refreshResultFiles(true);
+
+    ['browserSelect', 'cdpPort', 'keyword', 'city', 'pages', 'company',
+     'f_salary', 'f_experience', 'f_degree', 'f_scale', 'f_stage', 'f_industry',
+     'detailCheck', 'maxDetails', 'formatSelect', 'analysisCheck', 'closeChromeCheck',
+     'noWaitLoginCheck', 'outputPath', 'mergePath', 'diffBase'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('change', () => {
+        document.getElementById('maxDetails').disabled = !document.getElementById('detailCheck').checked;
+        updateCommandPreview();
+        if (id === 'cdpPort') refreshCdp();
+      });
+      if (el.tagName === 'INPUT' && el.type === 'text') {
+        el.addEventListener('input', updateCommandPreview);
+      }
+    });
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    setInterval(refreshCdp, 8000);
+    state.pollTimer = setInterval(pollBackend, 400);
+  }
+
+  window.addEventListener('pywebviewready', initApp);
+  if (window.pywebview && window.pywebview.api) initApp();
+</script>
+</body>
+</html>
